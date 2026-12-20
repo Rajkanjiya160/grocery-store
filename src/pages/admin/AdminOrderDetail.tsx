@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/lib/supabase";
-import { one, orderError, statusColor } from "@/services/orders";
+import { one, statusColor } from "@/services/orders";
 import { loc } from "@/utils/localized";
 import { useRealtimeRefresh } from "@/hooks/useRealtimeRefresh";
 import OrderStatusTracker from "@/components/OrderStatusTracker";
