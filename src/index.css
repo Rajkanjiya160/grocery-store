@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+body {
+  font-family: "Inter", "Noto Sans Gujarati", system-ui, sans-serif;
+}
+
+.leaflet-container img,
+.leaflet-container .leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+@media print {
+  html,
+  body {
+    height: auto;
+  }
+  body * {
+    visibility: hidden;
+  }
+  #invoice,
+  #invoice * {
+    visibility: visible;
+  }
+  #invoice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100% !important;
+  }
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+}

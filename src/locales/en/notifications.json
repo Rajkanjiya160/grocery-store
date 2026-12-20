@@ -1,0 +1,75 @@
+{
+  "title": "Notifications",
+  "markAll": "Mark all as read",
+  "none": "No notifications yet",
+  "delete": "Delete",
+  "deleteRead": "Delete read",
+  "confirmDeleteRead": "Delete all read notifications?",
+  "loadMore": "Load more",
+  "pushTitle": "Phone notifications",
+  "pushOn": "Notifications are ON for this device.",
+  "pushOff": "Get alerts on this device, even when the app is closed.",
+  "turnOn": "Turn on notifications",
+  "turnOff": "Turn off for this device",
+  "pushDenied": "Notifications are blocked for this site. Allow them in your browser or phone settings, then try again.",
+  "pushUnsupported": "This browser does not support push notifications. The list in the app still works.",
+  "pushIOS": "On iPhone: tap Share, choose Add to Home Screen, open the app from the home screen, then turn notifications on here.",
+  "pushNoKey": "Push is not set up yet (missing VAPID key).",
+  "pushError": "Could not turn on notifications. Please try again.",
+  "type": {
+    "new_order": {
+      "title": "New order {{order}}",
+      "body": "{{customer}} · ₹{{total}}"
+    },
+    "customer_arrived": {
+      "title": "Customer arrived",
+      "body": "{{customer}} is here for order {{order}}."
+    },
+    "mod_request": {
+      "title": "Order change request",
+      "body": "{{customer}} asked to change order {{order}}."
+    },
+    "cancel_request": {
+      "title": "Cancellation request",
+      "body": "{{customer}} asked to cancel order {{order}}."
+    },
+    "order_placed": {
+      "title": "Order placed",
+      "body": "Your order {{order}} was received. The store will confirm it soon."
+    },
+    "order_status": { "title": "Order {{order}}: {{status}}", "body": "" },
+    "payment_paid": {
+      "title": "Payment received",
+      "body": "Payment for order {{order}} is confirmed."
+    },
+    "mod_received": {
+      "title": "Request received",
+      "body": "We received your request for order {{order}}."
+    },
+    "mod_approved": {
+      "title": "Change approved",
+      "body": "Your changes to order {{order}} were approved. New total ₹{{total}}."
+    },
+    "mod_rejected": {
+      "title": "Change rejected",
+      "body": "Your request for order {{order}} was not approved."
+    },
+    "order_modified": {
+      "title": "Order updated",
+      "body": "The store updated order {{order}}. Please check the details."
+    },
+    "delivery_assigned": {
+      "title": "Delivery assigned",
+      "body": "Order {{order}} is assigned to you."
+    },
+    "low_stock": {
+      "title": "Low stock",
+      "body": "{{product}} ({{label}}) is running low."
+    },
+    "out_of_stock": {
+      "title": "Out of stock",
+      "body": "{{product}} ({{label}}) is out of stock."
+    },
+    "new_customer": { "title": "New customer", "body": "{{name}} registered." }
+  }
+}
