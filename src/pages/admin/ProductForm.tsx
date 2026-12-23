@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { productSchema, type ProductForm as FormT } from "@/services/catalog";
+import { productSchema, type ProductForm as FormT } from "@/schemas/catalog";
 import { supabase } from "@/lib/supabase";
 import { loc } from "@/utils/localized";
 import Field from "@/components/Field";
@@ -18,10 +18,19 @@ const newVariant = {
   selling_price: 0,
   purchase_price: 0,
   min_stock: 0,
+  stock: 0,
+  orig_stock: 0,
   is_active: true,
-  opening_stock: 0,
+};
+// an empty number box becomes 0 instead of an invalid value
+const num = {
+  setValueAs: (v: unknown) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  },
 };
 const box = "w-full rounded-lg border px-3 py-2";
+const card = "rounded-2xl border bg-white p-4";
 
 export default function ProductFormPage() {
   const { id } = useParams();
@@ -42,6 +51,10 @@ export default function ProductFormPage() {
     resolver: zodResolver(productSchema),
     defaultValues: {
       name: "",
+      name_gu: "",
+      description: "",
+      description_gu: "",
+      category_id: "",
       is_featured: false,
       is_active: true,
       variants: [newVariant],
@@ -50,10 +63,11 @@ export default function ProductFormPage() {
   const { fields, append, remove } = useFieldArray({
     control,
     name: "variants",
+    keyName: "key",
   });
 
   const { data: cats = [] } = useQuery({
-    queryKey: ["categories"],
+    queryKey: ["category-options"],
     queryFn: async () =>
       (
         await supabase
@@ -97,8 +111,9 @@ export default function ProductFormPage() {
           selling_price: Number(v.selling_price),
           purchase_price: Number(inv?.purchase_price ?? 0),
           min_stock: Number(inv?.min_stock ?? 0),
+          stock: Number(inv?.quantity ?? 0),
+          orig_stock: Number(inv?.quantity ?? 0),
           is_active: v.is_active,
-          opening_stock: 0,
         };
       }),
     });
@@ -131,7 +146,7 @@ export default function ProductFormPage() {
         label: v.label.trim(),
         label_gu: v.label_gu || null,
         unit: v.unit,
-        sku: v.sku || null,
+        sku: v.sku?.trim() || null,
         selling_price: v.selling_price,
         is_active: v.is_active,
       };
@@ -148,25 +163,42 @@ export default function ProductFormPage() {
             .select("id")
             .single();
       if (ve || !vr) return setMsg("saveFailed");
-      if (!v.id && v.opening_stock > 0) {
-        await supabase.rpc("adjust_stock", {
-          p_variant: vr.id,
-          p_change: v.opening_stock,
-          p_type: "ADJUSTMENT",
-          p_note: "Opening stock",
-        });
-      }
+
       await supabase
         .from("inventory")
         .update({ purchase_price: v.purchase_price, min_stock: v.min_stock })
         .eq("variant_id", vr.id);
+
+      // stock: only changed when the number on the form was edited; the change is logged in stock history
+      if (v.stock !== v.orig_stock) {
+        const cur = v.id
+          ? Number(
+              (
+                await supabase
+                  .from("inventory")
+                  .select("quantity")
+                  .eq("variant_id", vr.id)
+                  .single()
+              ).data?.quantity ?? 0,
+            )
+          : 0;
+        const delta = v.stock - cur;
+        if (delta !== 0) {
+          await supabase.rpc("adjust_stock", {
+            p_variant: vr.id,
+            p_change: delta,
+            p_type: "ADJUSTMENT",
+            p_note: "Set from product page",
+          });
+        }
+      }
     }
+
     qc.invalidateQueries({ queryKey: ["products"] });
     qc.invalidateQueries({ queryKey: ["product", id] });
+    qc.invalidateQueries({ queryKey: ["inventory"] });
     if (isNew) nav(`/admin/products/${p.id}`, { replace: true });
-    else {
-      setMsg("saved");
-    }
+    else setMsg("saved");
   };
 
   const delProduct = async () => {
@@ -183,11 +215,12 @@ export default function ProductFormPage() {
     if (paths.length)
       await supabase.storage.from("product-images").remove(paths);
     qc.invalidateQueries({ queryKey: ["products"] });
+    qc.invalidateQueries({ queryKey: ["inventory"] });
     nav("/admin/products");
   };
 
   const delVariant = async (i: number) => {
-    const vid = getValues(`variants.${i}.id`);
+    const vid = getValues("variants")[i]?.id;
     if (vid) {
       if (!confirm(t("deleteConfirm"))) return;
       const { error } = await supabase
@@ -195,17 +228,24 @@ export default function ProductFormPage() {
         .delete()
         .eq("id", vid);
       if (error) return setMsg(error.code === "23503" ? "inUse" : "saveFailed");
+      qc.invalidateQueries({ queryKey: ["inventory"] });
     }
     remove(i);
   };
 
+  if (!isNew && !product) return <p>...</p>;
+
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-3xl space-y-5">
       <h1 className="text-xl font-semibold">
         {isNew ? t("addNew") : t("edit")}
       </h1>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2">
+
+      <form
+        onSubmit={handleSubmit(onSubmit, () => setMsg("saveFailed"))}
+        className="space-y-5"
+      >
+        <section className={`${card} grid gap-3 sm:grid-cols-2`}>
           <Field
             label={t("name")}
             {...register("name")}
@@ -215,7 +255,7 @@ export default function ProductFormPage() {
           <label className="block text-sm font-medium">
             {t("description")}
             <textarea
-              className={`${box} mt-1`}
+              className={`${box} mt-1 font-normal`}
               rows={3}
               {...register("description")}
             />
@@ -223,14 +263,17 @@ export default function ProductFormPage() {
           <label className="block text-sm font-medium">
             {t("descriptionGu")}
             <textarea
-              className={`${box} mt-1`}
+              className={`${box} mt-1 font-normal`}
               rows={3}
               {...register("description_gu")}
             />
           </label>
           <label className="block text-sm font-medium">
             {t("category")}
-            <select className={`${box} mt-1`} {...register("category_id")}>
+            <select
+              className={`${box} mt-1 font-normal`}
+              {...register("category_id")}
+            >
               <option value="">{t("none")}</option>
               {cats.map((c: any) => (
                 <option key={c.id} value={c.id}>
@@ -248,14 +291,11 @@ export default function ProductFormPage() {
               <input type="checkbox" {...register("is_active")} /> {t("active")}
             </label>
           </div>
-        </div>
+        </section>
 
         <h2 className="font-semibold">{t("variants")}</h2>
         {fields.map((f, i) => (
-          <div
-            key={f.id}
-            className="grid gap-2 rounded-lg border p-3 sm:grid-cols-3"
-          >
+          <div key={f.key} className={`${card} grid gap-3 sm:grid-cols-3`}>
             <Field
               label={t("label")}
               {...register(`variants.${i}.label`)}
@@ -268,7 +308,7 @@ export default function ProductFormPage() {
             <label className="block text-sm font-medium">
               {t("unit")}
               <select
-                className={`${box} mt-1`}
+                className={`${box} mt-1 font-normal`}
                 {...register(`variants.${i}.unit`)}
               >
                 {["pcs", "kg", "g", "l", "ml", "pack"].map((u) => (
@@ -276,43 +316,38 @@ export default function ProductFormPage() {
                 ))}
               </select>
             </label>
+
             <Field
               label={t("sellingPrice")}
               type="number"
               step="0.01"
-              {...register(`variants.${i}.selling_price`, {
-                valueAsNumber: true,
-              })}
+              {...register(`variants.${i}.selling_price`, num)}
             />
             <Field
               label={t("purchasePrice")}
               type="number"
               step="0.01"
-              {...register(`variants.${i}.purchase_price`, {
-                valueAsNumber: true,
-              })}
+              {...register(`variants.${i}.purchase_price`, num)}
             />
+            <Field
+              label={t("stockQty")}
+              type="number"
+              step="0.001"
+              {...register(`variants.${i}.stock`, num)}
+            />
+
             <Field
               label={t("minStock")}
               type="number"
               step="0.001"
-              {...register(`variants.${i}.min_stock`, { valueAsNumber: true })}
+              {...register(`variants.${i}.min_stock`, num)}
             />
-            {!f.id && (
-              <Field
-                label={t("openingStock")}
-                type="number"
-                step="0.001"
-                {...register(`variants.${i}.opening_stock`, {
-                  valueAsNumber: true,
-                })}
-              />
-            )}
             <Field label={t("sku")} {...register(`variants.${i}.sku`)} />
             <label className="flex items-end gap-2 pb-2 text-sm">
               <input type="checkbox" {...register(`variants.${i}.is_active`)} />{" "}
               {t("active")}
             </label>
+
             {fields.length > 1 && (
               <button
                 type="button"
@@ -327,28 +362,35 @@ export default function ProductFormPage() {
         <button
           type="button"
           onClick={() => append(newVariant)}
-          className="underline"
+          className="font-medium text-green-700 underline"
         >
           + {t("addVariant")}
         </button>
 
-        {msg && <p className="text-sm">{t(msg)}</p>}
-        <button
-          disabled={isSubmitting}
-          className="rounded-lg bg-green-600 px-6 py-2 text-white disabled:opacity-50"
-        >
-          {t("save")}
-        </button>
-
-        {!isNew && (
-          <button
-            type="button"
-            onClick={delProduct}
-            className="ml-4 text-red-600 underline"
+        {msg && (
+          <p
+            className={`text-sm ${msg === "saved" ? "text-green-700" : "text-red-600"}`}
           >
-            {t("deleteProduct")}
-          </button>
+            {t(msg)}
+          </p>
         )}
+        <div className="flex items-center gap-4">
+          <button
+            disabled={isSubmitting}
+            className="rounded-xl bg-green-600 px-8 py-2.5 font-medium text-white disabled:opacity-50"
+          >
+            {t("save")}
+          </button>
+          {!isNew && (
+            <button
+              type="button"
+              onClick={delProduct}
+              className="text-red-600 underline"
+            >
+              {t("deleteProduct")}
+            </button>
+          )}
+        </div>
       </form>
 
       {isNew ? (
@@ -359,6 +401,3 @@ export default function ProductFormPage() {
     </div>
   );
 }
-
-// saved variants carry an id and cannot be removed (turn them off with "Active" instead)
-// const watchId = (f: any) => Boolean(f.id && f.id.length > 20 && f.vid);

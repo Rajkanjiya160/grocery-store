@@ -47,3 +47,24 @@ html {
 details > summary::-webkit-details-marker {
   display: none;
 }
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: #e5e7eb;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    background-color: #fff;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: 2px solid #16a34a;
+    outline-offset: 0;
+  }
+}

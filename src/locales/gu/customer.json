@@ -71,7 +71,8 @@
   "infoPay": "ઓર્ડર મળે ત્યારે ચૂકવો",
   "infoHours": "{{from}} થી {{to}} ખુલ્લું",
   "viewCart": "કાર્ટ જુઓ",
-  "itemsCount": "{{count}} આઇટમ",
+  "itemsCount_one": "{{count}} આઇટમ",
+  "itemsCount_other": "{{count}} આઇટમ",
   "contactUs": "સંપર્ક કરો",
   "hoursLabel": "ખુલવાનો સમય",
   "aboutStore": "અમારી દુકાન"

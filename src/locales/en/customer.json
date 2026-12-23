@@ -71,7 +71,8 @@
   "infoPay": "Pay when you receive",
   "infoHours": "Open {{from}} to {{to}}",
   "viewCart": "View cart",
-  "itemsCount": "{{count}} items",
+  "itemsCount_one": "{{count}} item",
+  "itemsCount_other": "{{count}} items",
   "contactUs": "Contact us",
   "hoursLabel": "Opening hours",
   "aboutStore": "Visit us"

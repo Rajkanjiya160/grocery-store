@@ -1,30 +1,3 @@
-import { z } from "zod";
-
-export const variantSchema = z.object({
-  id: z.string().optional(),
-  label: z.string().trim().min(1, "required"),
-  label_gu: z.string().optional(),
-  unit: z.string().min(1, "required"),
-  sku: z.string().optional(),
-  selling_price: z.number().min(0),
-  purchase_price: z.number().min(0),
-  min_stock: z.number().min(0),
-  opening_stock: z.number().min(0),
-  is_active: z.boolean(),
-});
-
-export const productSchema = z.object({
-  name: z.string().trim().min(1, "required"),
-  name_gu: z.string().optional(),
-  description: z.string().optional(),
-  description_gu: z.string().optional(),
-  category_id: z.string().optional(),
-  is_featured: z.boolean(),
-  is_active: z.boolean(),
-  variants: z.array(variantSchema).min(1),
-});
-export type ProductForm = z.infer<typeof productSchema>;
-
 export type Variant = {
   id: string;
   label: string;
@@ -32,6 +5,7 @@ export type Variant = {
   unit: string;
   selling_price: number;
 };
+
 export type Product = {
   id: string;
   name: string;
@@ -50,7 +24,7 @@ export const PRODUCT_SELECT =
   "id,name,name_gu,description,description_gu,category_id,is_featured,created_at,categories(name,name_gu)," +
   "product_variants(id,label,label_gu,unit,selling_price,is_active),product_images(url,sort_order)";
 
-// keep only active variants, sort images, hide products with nothing to sell
+// keep only active sizes, sort images, hide products with nothing to sell
 export const prep = (rows: any[]): Product[] =>
   rows
     .map((p) => ({

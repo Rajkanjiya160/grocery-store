@@ -119,5 +119,6 @@
   "saveSettings": "Save settings",
   "useMyLocation": "Use my location",
   "needLocation": "Set the store location on the map before enabling home delivery.",
-  "openingStock": "Opening stock (how many you have now)"
+  "openingStock": "Opening stock (how many you have now)",
+  "stockQty": "Stock quantity (how many you have now)"
 }

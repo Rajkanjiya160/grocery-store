@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { MapPin, PackageCheck, Truck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
 import { one, statusColor } from "@/services/orders";
@@ -37,49 +38,65 @@ export default function DeliveryHome() {
     },
   });
 
-  const chip = (on: boolean) =>
-    `rounded-full border px-4 py-1.5 text-sm ${on ? "bg-green-600 text-white" : "bg-white"}`;
+  const seg = (on: boolean) =>
+    `flex-1 rounded-xl py-2 text-sm font-medium ${on ? "bg-white text-green-700 shadow" : "text-gray-600"}`;
+
   return (
-    <div className="space-y-3">
-      <h1 className="text-xl font-semibold">{t("myDeliveries")}</h1>
-      <div className="flex gap-2">
+    <div className="space-y-4">
+      <h1 className="text-xl font-bold">{t("myDeliveries")}</h1>
+
+      <div className="flex rounded-2xl bg-gray-200 p-1">
         <button
-          className={chip(tab === "active")}
+          className={seg(tab === "active")}
           onClick={() => setTab("active")}
         >
           {t("tabActive")}
         </button>
-        <button className={chip(tab === "done")} onClick={() => setTab("done")}>
+        <button className={seg(tab === "done")} onClick={() => setTab("done")}>
           {t("tabDone")}
         </button>
       </div>
+
       {isLoading && <p>...</p>}
       {!isLoading && data.length === 0 && (
-        <p className="text-gray-500">{t("noAssigned")}</p>
+        <div className="flex flex-col items-center gap-2 rounded-2xl bg-white py-12 text-gray-500 shadow-sm ring-1 ring-black/5">
+          {tab === "active" ? <Truck size={36} /> : <PackageCheck size={36} />}
+          <p>{t("noAssigned")}</p>
+        </div>
       )}
+
       {data.map((o) => {
         const p = one<any>(o.payments);
         return (
           <Link
             key={o.id}
             to={`/delivery/orders/${o.id}`}
-            className="block rounded-2xl border bg-white p-3"
+            className="block space-y-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 transition hover:shadow-md"
           >
             <div className="flex items-center justify-between">
-              <b>{o.order_number}</b>
+              <b className="text-lg">{o.order_number}</b>
               <span
-                className={`rounded-full px-2 py-0.5 text-xs ${statusColor(o.status)}`}
+                className={`rounded-full px-3 py-1 text-xs font-medium ${statusColor(o.status)}`}
               >
                 {t(`orders:status.${o.status}`)}
               </span>
             </div>
-            <p className="text-sm">{o.addr_recipient}</p>
-            <p className="text-sm text-gray-600">{o.addr_text}</p>
-            <p className="text-sm">
-              ₹{Number(o.total).toFixed(2)} ·{" "}
-              {p &&
-                `${t(`orders:payMethod.${p.method}`)} · ${t(`orders:payStatus.${p.status}`)}`}
+            <p className="font-semibold">{o.addr_recipient}</p>
+            <p className="flex items-start gap-2 text-sm text-gray-600">
+              <MapPin size={16} className="mt-0.5 shrink-0" />
+              {o.addr_text}
             </p>
+            <div className="flex items-center justify-between border-t pt-2">
+              <span className="text-xl font-extrabold text-green-800">
+                ₹{Number(o.total).toFixed(2)}
+              </span>
+              {p && (
+                <span className="rounded-full bg-gray-100 px-3 py-1 text-xs">
+                  {t(`orders:payMethod.${p.method}`)} ·{" "}
+                  {t(`orders:payStatus.${p.status}`)}
+                </span>
+              )}
+            </div>
           </Link>
         );
       })}

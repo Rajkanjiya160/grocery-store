@@ -4,13 +4,14 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/lib/supabase";
 import { loc } from "@/utils/localized";
 
+type Open = { id: string; mode: "adjust" | "history" } | null;
+
 export default function Inventory() {
   const { t, i18n } = useTranslation("admin");
   const qc = useQueryClient();
   const [q, setQ] = useState("");
   const [lowOnly, setLowOnly] = useState(false);
-  const [adj, setAdj] = useState<{ id: string; name: string } | null>(null);
-  const [hist, setHist] = useState<string | null>(null);
+  const [open, setOpen] = useState<Open>(null);
   const [change, setChange] = useState("");
   const [note, setNote] = useState("");
   const [msg, setMsg] = useState("");
@@ -27,14 +28,14 @@ export default function Inventory() {
       ).data as any[]) ?? [],
   });
   const { data: txs = [] } = useQuery({
-    queryKey: ["inv-history", hist],
-    enabled: !!hist,
+    queryKey: ["inv-history", open?.id],
+    enabled: open?.mode === "history",
     queryFn: async () =>
       ((
         await supabase
           .from("inventory_transactions")
           .select("*")
-          .eq("variant_id", hist!)
+          .eq("variant_id", open!.id)
           .order("created_at", { ascending: false })
           .limit(50)
       ).data as any[]) ?? [],
@@ -50,26 +51,35 @@ export default function Inventory() {
     .filter((r) => !lowOnly || Number(r.quantity) <= Number(r.min_stock))
     .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
 
+  const show = (id: string, mode: "adjust" | "history") => {
+    setMsg("");
+    setChange("");
+    setNote("");
+    setOpen(open?.id === id && open.mode === mode ? null : { id, mode });
+  };
   const submit = async () => {
     const n = Number(change);
-    if (!adj || !n) return;
+    if (!open || !n) return;
     const { error } = await supabase.rpc("adjust_stock", {
-      p_variant: adj.id,
+      p_variant: open.id,
       p_change: n,
       p_type: "ADJUSTMENT",
       p_note: note || null,
     });
     setMsg(error ? "saveFailed" : "saved");
     if (!error) {
-      setAdj(null);
+      setOpen(null);
       setChange("");
       setNote("");
       qc.invalidateQueries({ queryKey: ["inventory"] });
     }
   };
 
+  const pill = (on: boolean) =>
+    `rounded-full border px-3 py-1 text-sm ${on ? "bg-green-600 text-white" : ""}`;
+
   return (
-    <div className="space-y-4">
+    <div className="max-w-3xl space-y-4">
       <h1 className="text-xl font-semibold">{t("inventory")}</h1>
       <div className="flex flex-wrap items-center gap-3">
         <input
@@ -87,113 +97,126 @@ export default function Inventory() {
           {t("lowOnly")}
         </label>
       </div>
-      {msg && <p className="text-sm">{t(msg)}</p>}
-      {rows.length === 0 && <p>{t("noItems")}</p>}
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[480px] text-sm">
-          <thead>
-            <tr className="border-b text-left">
-              <th className="p-2">{t("product")}</th>
-              <th>{t("stock")}</th>
-              <th>{t("minShort")}</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => {
-              const isLow = Number(r.quantity) <= Number(r.min_stock);
-              return (
-                <tr key={r.variant_id} className="border-b">
-                  <td className="p-2">{nameOf(r)}</td>
-                  <td className={isLow ? "font-semibold text-red-600" : ""}>
-                    {Number(r.quantity)} {r.product_variants?.unit}{" "}
+      {msg && (
+        <p
+          className={`text-sm ${msg === "saved" ? "text-green-700" : "text-red-600"}`}
+        >
+          {t(msg)}
+        </p>
+      )}
+      {rows.length === 0 && <p className="text-gray-500">{t("noItems")}</p>}
+
+      <ul className="divide-y rounded-2xl border bg-white">
+        {rows.map((r) => {
+          const isLow = Number(r.quantity) <= Number(r.min_stock);
+          const here = open?.id === r.variant_id ? open : null;
+          return (
+            <li key={r.variant_id} className={here ? "bg-green-50" : ""}>
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3">
+                <div>
+                  <p className="font-medium">{nameOf(r)}</p>
+                  <p
+                    className={`text-sm ${isLow ? "font-semibold text-red-600" : "text-gray-600"}`}
+                  >
+                    {Number(r.quantity)} {r.product_variants?.unit} ·{" "}
+                    {t("minShort")} {Number(r.min_stock)}{" "}
                     {isLow && `(${t("low")})`}
-                  </td>
-                  <td>{Number(r.min_stock)}</td>
-                  <td className="space-x-3 whitespace-nowrap">
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    className={pill(here?.mode === "adjust")}
+                    onClick={() => show(r.variant_id, "adjust")}
+                  >
+                    {t("adjust")}
+                  </button>
+                  <button
+                    className={pill(here?.mode === "history")}
+                    onClick={() => show(r.variant_id, "history")}
+                  >
+                    {t("history")}
+                  </button>
+                </div>
+              </div>
+
+              {here?.mode === "adjust" && (
+                <div className="space-y-2 border-t border-green-200 p-3">
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <input
+                      className="rounded-lg border px-3 py-2"
+                      type="number"
+                      step="0.001"
+                      placeholder={t("change")}
+                      value={change}
+                      onChange={(e) => setChange(e.target.value)}
+                    />
+                    <input
+                      className="rounded-lg border px-3 py-2"
+                      placeholder={t("note")}
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                    />
+                  </div>
+                  <div className="flex gap-3">
                     <button
-                      className="underline"
-                      onClick={() =>
-                        setAdj({ id: r.variant_id, name: nameOf(r) })
-                      }
+                      onClick={submit}
+                      disabled={!Number(change)}
+                      className="rounded-xl bg-green-600 px-6 py-2 text-sm font-medium text-white disabled:opacity-50"
                     >
-                      {t("adjust")}
+                      {t("save")}
                     </button>
                     <button
-                      className="underline"
-                      onClick={() => setHist(r.variant_id)}
+                      onClick={() => setOpen(null)}
+                      className="text-sm underline"
                     >
-                      {t("history")}
+                      {t("cancel")}
                     </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                  </div>
+                </div>
+              )}
 
-      {adj && (
-        <div className="max-w-md space-y-2 rounded-lg border p-3">
-          <p className="font-medium">{adj.name}</p>
-          <input
-            className="w-full rounded-lg border px-3 py-2"
-            type="number"
-            step="0.001"
-            placeholder={t("change")}
-            value={change}
-            onChange={(e) => setChange(e.target.value)}
-          />
-          <input
-            className="w-full rounded-lg border px-3 py-2"
-            placeholder={t("note")}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-          />
-          <div className="flex gap-3">
-            <button
-              onClick={submit}
-              className="rounded-lg bg-green-600 px-4 py-2 text-white"
-            >
-              {t("save")}
-            </button>
-            <button onClick={() => setAdj(null)} className="underline">
-              {t("cancel")}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {hist && (
-        <div className="rounded-lg border p-3">
-          <button onClick={() => setHist(null)} className="mb-2 underline">
-            {t("close")}
-          </button>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left">
-                <th>{t("date")}</th>
-                <th>{t("type")}</th>
-                <th>{t("qty")}</th>
-                <th>{t("note")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {txs.map((x) => (
-                <tr key={x.id} className="border-t">
-                  <td>{new Date(x.created_at).toLocaleString()}</td>
-                  <td>{x.type}</td>
-                  <td>
-                    {Number(x.quantity_change) > 0 ? "+" : ""}
-                    {Number(x.quantity_change)}
-                  </td>
-                  <td>{x.note}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              {here?.mode === "history" && (
+                <div className="overflow-x-auto border-t border-green-200 p-3">
+                  {txs.length === 0 && (
+                    <p className="text-sm text-gray-500">{t("noItems")}</p>
+                  )}
+                  <table className="w-full min-w-[420px] text-sm">
+                    <thead>
+                      <tr className="text-left">
+                        <th>{t("date")}</th>
+                        <th>{t("type")}</th>
+                        <th>{t("qty")}</th>
+                        <th>{t("note")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {txs.map((x) => (
+                        <tr key={x.id} className="border-t">
+                          <td className="py-1 pr-2">
+                            {new Date(x.created_at).toLocaleString()}
+                          </td>
+                          <td className="pr-2">{x.type}</td>
+                          <td className="pr-2">
+                            {Number(x.quantity_change) > 0 ? "+" : ""}
+                            {Number(x.quantity_change)}
+                          </td>
+                          <td>{x.note}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <button
+                    onClick={() => setOpen(null)}
+                    className="mt-2 text-sm underline"
+                  >
+                    {t("close")}
+                  </button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

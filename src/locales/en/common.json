@@ -27,5 +27,10 @@
   "geoInsecure": "Location works only on a secure (https) page or on localhost.",
   "geoUnavailable": "Your device could not find its location. Turn on location/GPS, or tap the map instead.",
   "geoTimeout": "Finding your location took too long. Try again, or tap the map.",
-  "customer": "Customer"
+  "customer": "Customer",
+  "navSales": "Sales",
+  "navCatalog": "Catalog",
+  "navInsights": "Insights",
+  "navManage": "Manage",
+  "viewShop": "View shop"
 }
