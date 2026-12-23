@@ -164,6 +164,11 @@ export default function Categories() {
               >
                 {loc(i18n.language, c.name, c.name_gu)}
               </span>
+              {!c.is_active && (
+                <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-xs">
+                  {t("inactive")}
+                </span>
+              )}
               <span className="flex flex-wrap gap-2 text-sm">
                 <button
                   className="rounded-full border px-3 py-1"
@@ -172,10 +177,10 @@ export default function Categories() {
                   {t("edit")}
                 </button>
                 <button
-                  className="rounded-full border px-3 py-1"
+                  className={`rounded-full border px-3 py-1 ${c.is_active ? "" : "border-green-300 text-green-700"}`}
                   onClick={() => toggle(c)}
                 >
-                  {c.is_active ? t("active") : t("inactive")}
+                  {c.is_active ? t("deactivate") : t("activate")}
                 </button>
                 <button
                   className="rounded-full border border-red-200 px-3 py-1 text-red-600"

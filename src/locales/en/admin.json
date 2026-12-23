@@ -120,5 +120,11 @@
   "useMyLocation": "Use my location",
   "needLocation": "Set the store location on the map before enabling home delivery.",
   "openingStock": "Opening stock (how many you have now)",
-  "stockQty": "Stock quantity (how many you have now)"
+  "stockQty": "Stock quantity (how many you have now)",
+  "addStock": "Add stock",
+  "removeStock": "Remove stock",
+  "amountLabel": "Quantity",
+  "newStock": "New stock",
+  "deactivate": "Make inactive",
+  "activate": "Make active"
 }

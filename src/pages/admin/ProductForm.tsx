@@ -9,6 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { loc } from "@/utils/localized";
 import Field from "@/components/Field";
 import ImageManager from "@/components/ImageManager";
+import { Link } from "react-router-dom";
 
 const newVariant = {
   label: "",
@@ -237,6 +238,12 @@ export default function ProductFormPage() {
 
   return (
     <div className="max-w-3xl space-y-5">
+      <Link
+        to="/admin/products"
+        className="inline-flex items-center text-sm text-gray-600"
+      >
+        ← {t("back")}
+      </Link>
       <h1 className="text-xl font-semibold">
         {isNew ? t("addNew") : t("edit")}
       </h1>

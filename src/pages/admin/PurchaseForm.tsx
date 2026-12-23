@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/lib/supabase";
@@ -189,6 +189,12 @@ export default function PurchaseForm() {
 
   return (
     <div className="max-w-4xl space-y-4">
+      <Link
+        to="/admin/purchases"
+        className="inline-flex items-center text-sm text-gray-600"
+      >
+        ← {t("back")}
+      </Link>
       <h1 className="text-xl font-semibold">
         {isNew ? t("addNew") : t("purchases")}{" "}
         {!isNew && `(${status === "DRAFT" ? t("draft") : t("confirmed")})`}

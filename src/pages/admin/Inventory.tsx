@@ -12,7 +12,8 @@ export default function Inventory() {
   const [q, setQ] = useState("");
   const [lowOnly, setLowOnly] = useState(false);
   const [open, setOpen] = useState<Open>(null);
-  const [change, setChange] = useState("");
+  const [sign, setSign] = useState<1 | -1>(1);
+  const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [msg, setMsg] = useState("");
 
@@ -53,12 +54,13 @@ export default function Inventory() {
 
   const show = (id: string, mode: "adjust" | "history") => {
     setMsg("");
-    setChange("");
+    setAmount("");
     setNote("");
+    setSign(1);
     setOpen(open?.id === id && open.mode === mode ? null : { id, mode });
   };
   const submit = async () => {
-    const n = Number(change);
+    const n = (Number(amount) || 0) * sign;
     if (!open || !n) return;
     const { error } = await supabase.rpc("adjust_stock", {
       p_variant: open.id,
@@ -69,7 +71,7 @@ export default function Inventory() {
     setMsg(error ? "saveFailed" : "saved");
     if (!error) {
       setOpen(null);
-      setChange("");
+      setAmount("");
       setNote("");
       qc.invalidateQueries({ queryKey: ["inventory"] });
     }
@@ -77,6 +79,68 @@ export default function Inventory() {
 
   const pill = (on: boolean) =>
     `rounded-full border px-3 py-1 text-sm ${on ? "bg-green-600 text-white" : ""}`;
+
+  const adjustPanel = (r: any) => {
+    const n = (Number(amount) || 0) * sign;
+    const after = Number(r.quantity) + n;
+    return (
+      <div className="space-y-3 border-t border-green-200 p-3">
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setSign(1)}
+            className={`rounded-xl py-2.5 text-sm font-semibold ${sign === 1 ? "bg-green-600 text-white" : "border bg-white"}`}
+          >
+            + {t("addStock")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSign(-1)}
+            className={`rounded-xl py-2.5 text-sm font-semibold ${sign === -1 ? "bg-red-600 text-white" : "border bg-white"}`}
+          >
+            − {t("removeStock")}
+          </button>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <input
+            className="rounded-lg border px-3 py-2"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="0.001"
+            placeholder={t("amountLabel")}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value.replace("-", ""))}
+          />
+          <input
+            className="rounded-lg border px-3 py-2"
+            placeholder={t("note")}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+        </div>
+        {n !== 0 && (
+          <p
+            className={`text-sm ${after < 0 ? "text-red-600" : "text-gray-600"}`}
+          >
+            {t("newStock")}: {after}
+          </p>
+        )}
+        <div className="flex gap-3">
+          <button
+            onClick={submit}
+            disabled={!n}
+            className="rounded-xl bg-green-600 px-6 py-2 text-sm font-medium text-white disabled:opacity-50"
+          >
+            {t("save")}
+          </button>
+          <button onClick={() => setOpen(null)} className="text-sm underline">
+            {t("cancel")}
+          </button>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="max-w-3xl space-y-4">
@@ -139,41 +203,7 @@ export default function Inventory() {
                 </div>
               </div>
 
-              {here?.mode === "adjust" && (
-                <div className="space-y-2 border-t border-green-200 p-3">
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <input
-                      className="rounded-lg border px-3 py-2"
-                      type="number"
-                      step="0.001"
-                      placeholder={t("change")}
-                      value={change}
-                      onChange={(e) => setChange(e.target.value)}
-                    />
-                    <input
-                      className="rounded-lg border px-3 py-2"
-                      placeholder={t("note")}
-                      value={note}
-                      onChange={(e) => setNote(e.target.value)}
-                    />
-                  </div>
-                  <div className="flex gap-3">
-                    <button
-                      onClick={submit}
-                      disabled={!Number(change)}
-                      className="rounded-xl bg-green-600 px-6 py-2 text-sm font-medium text-white disabled:opacity-50"
-                    >
-                      {t("save")}
-                    </button>
-                    <button
-                      onClick={() => setOpen(null)}
-                      className="text-sm underline"
-                    >
-                      {t("cancel")}
-                    </button>
-                  </div>
-                </div>
-              )}
+              {here?.mode === "adjust" && adjustPanel(r)}
 
               {here?.mode === "history" && (
                 <div className="overflow-x-auto border-t border-green-200 p-3">

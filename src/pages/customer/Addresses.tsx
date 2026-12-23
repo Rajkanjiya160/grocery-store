@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/lib/supabase";
@@ -19,22 +19,37 @@ type Addr = {
   longitude: number | null;
   is_default: boolean;
 };
-const empty = {
-  label: "Home",
-  recipient: "",
-  phone: "",
-  line1: "",
-  landmark: "",
-};
 
 export default function Addresses() {
   const { t } = useTranslation("customer");
-  const { session } = useAuth();
+  const { session, profile } = useAuth();
   const qc = useQueryClient();
-  const [f, setF] = useState(empty);
+  const base = {
+    label: "Home",
+    recipient: profile?.full_name ?? "",
+    phone: profile?.phone ?? "",
+    line1: "",
+    landmark: "",
+  };
+  const [f, setF] = useState(base);
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
+
+  // fill in the account's name and number once they are loaded, if the form is still untouched
+  useEffect(() => {
+    if (editId) return;
+    setF((cur) =>
+      cur.recipient === "" && cur.phone === ""
+        ? {
+            ...cur,
+            recipient: profile?.full_name ?? "",
+            phone: profile?.phone ?? "",
+          }
+        : cur,
+    );
+  }, [profile?.full_name, profile?.phone, editId]);
+
   const { data = [] } = useQuery({
     queryKey: ["addresses", session?.user.id],
     enabled: !!session,
@@ -50,10 +65,10 @@ export default function Addresses() {
   const refresh = () => qc.invalidateQueries({ queryKey: ["addresses"] });
   const box = "rounded-lg border px-3 py-2";
   const set =
-    (k: keyof typeof empty) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    (k: keyof typeof base) => (e: React.ChangeEvent<HTMLInputElement>) =>
       setF({ ...f, [k]: e.target.value });
   const reset = () => {
-    setF(empty);
+    setF(base);
     setPos(null);
     setEditId(null);
   };
@@ -117,7 +132,10 @@ export default function Addresses() {
       {data.length === 0 && <p className="text-gray-500">{t("noAddresses")}</p>}
       <ul className="space-y-3">
         {data.map((a) => (
-          <li key={a.id} className="rounded-2xl border bg-white p-3 text-sm">
+          <li
+            key={a.id}
+            className="rounded-2xl bg-white p-3 text-sm shadow-sm ring-1 ring-black/5"
+          >
             <p className="font-medium">
               {a.label}{" "}
               {a.is_default && (
@@ -168,7 +186,7 @@ export default function Addresses() {
         ))}
       </ul>
 
-      <div className="space-y-2 rounded-2xl border bg-white p-3">
+      <div className="space-y-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-black/5">
         <h2 className="font-medium">{editId ? t("edit") : t("addAddress")}</h2>
         <div className="grid gap-2 sm:grid-cols-2">
           <input

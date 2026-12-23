@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { Banknote, QrCode, Store, Truck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
 import { type DeliverySettings, useSettings } from "@/hooks/useSettings";
 import { checkDelivery, type DeliveryResult } from "@/services/delivery";
 import { orderError } from "@/services/orders";
 import { loc } from "@/utils/localized";
-import { useAuth } from "@/hooks/useAuth";
 import { uuid } from "@/utils/uuid";
 
 function makeSlots(d: DeliverySettings, holidays: string[], locale: string) {
@@ -45,10 +46,36 @@ function makeSlots(d: DeliverySettings, holidays: string[], locale: string) {
   return out;
 }
 
+// a tappable card with a clear round selector
+function Choice({
+  on,
+  onClick,
+  children,
+}: {
+  on: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex w-full items-start gap-3 rounded-2xl border-2 p-3 text-left transition ${on ? "border-green-600 bg-green-50" : "border-gray-200 bg-white hover:border-green-300"}`}
+    >
+      <span
+        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-green-600" : "border-gray-300"}`}
+      >
+        {on && <span className="h-2.5 w-2.5 rounded-full bg-green-600" />}
+      </span>
+      <span className="min-w-0 flex-1 text-sm">{children}</span>
+    </button>
+  );
+}
+
 export default function Checkout() {
-  const { session } = useAuth();
   const { t, i18n } = useTranslation("orders");
   const nav = useNavigate();
+  const { session } = useAuth();
   const { lines, subtotal, clear } = useCart();
   const { delivery: d } = useSettings();
   const lang = i18n.language;
@@ -165,65 +192,65 @@ export default function Checkout() {
     nav(`/orders/${(data as any).id}`, { replace: true });
   };
 
-  const card = "rounded-2xl border bg-white p-4 space-y-2";
-  const radio = (on: boolean) =>
-    `flex cursor-pointer items-center gap-2 rounded-xl border p-3 text-sm ${on ? "border-green-600 bg-green-50" : ""}`;
+  const card =
+    "space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5";
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-xl font-semibold">{t("checkout")}</h1>
+      <h1 className="text-xl font-bold">{t("checkout")}</h1>
       {!d.home_delivery_enabled && !d.pickup_enabled && (
         <p className="text-red-600">{t("noMethod")}</p>
       )}
 
       <section className={card}>
-        <h2 className="font-medium">{t("deliveryMethod")}</h2>
+        <h2 className="font-semibold">{t("deliveryMethod")}</h2>
         <div className="grid gap-2 sm:grid-cols-2">
           {d.home_delivery_enabled && (
-            <label className={radio(fulfil === "DELIVERY")}>
-              <input
-                type="radio"
-                checked={fulfil === "DELIVERY"}
-                onChange={() => setFulfil("DELIVERY")}
-              />{" "}
-              {t("fulfil.DELIVERY")}
-            </label>
+            <Choice
+              on={fulfil === "DELIVERY"}
+              onClick={() => setFulfil("DELIVERY")}
+            >
+              <span className="flex items-center gap-2 font-medium">
+                <Truck size={18} />
+                {t("fulfil.DELIVERY")}
+              </span>
+            </Choice>
           )}
           {d.pickup_enabled && (
-            <label className={radio(fulfil === "PICKUP")}>
-              <input
-                type="radio"
-                checked={fulfil === "PICKUP"}
-                onChange={() => setFulfil("PICKUP")}
-              />{" "}
-              {t("fulfil.PICKUP")}
-            </label>
+            <Choice
+              on={fulfil === "PICKUP"}
+              onClick={() => setFulfil("PICKUP")}
+            >
+              <span className="flex items-center gap-2 font-medium">
+                <Store size={18} />
+                {t("fulfil.PICKUP")}
+              </span>
+            </Choice>
           )}
         </div>
 
         {fulfil === "DELIVERY" && (
           <div className="space-y-2 pt-2">
-            <h3 className="text-sm font-medium">{t("chooseAddress")}</h3>
+            <h3 className="text-sm font-semibold">{t("chooseAddress")}</h3>
             {addrs.length === 0 && (
               <p className="text-sm text-gray-600">{t("noAddress")}</p>
             )}
             {addrs.map((a) => (
-              <label key={a.id} className={radio(addrId === a.id)}>
-                <input
-                  type="radio"
-                  checked={addrId === a.id}
-                  onChange={() => setAddrId(a.id)}
-                />
-                <span>
-                  <b>{a.label}</b> · {a.recipient}
-                  <br />
-                  <span className="text-gray-600">
-                    {[a.line1, a.landmark, a.area, a.city, a.pincode]
-                      .filter(Boolean)
-                      .join(", ")}
-                  </span>
+              <Choice
+                key={a.id}
+                on={addrId === a.id}
+                onClick={() => setAddrId(a.id)}
+              >
+                <span className="block font-semibold">
+                  {a.label} · {a.recipient}
                 </span>
-              </label>
+                <span className="block text-gray-600">{a.phone}</span>
+                <span className="block text-gray-600">
+                  {[a.line1, a.landmark, a.area, a.city, a.pincode]
+                    .filter(Boolean)
+                    .join(", ")}
+                </span>
+              </Choice>
             ))}
             {addr && (addr.latitude == null || addr.longitude == null) && (
               <p className="text-sm text-red-600">{t("addressNoLocation")}</p>
@@ -235,8 +262,13 @@ export default function Checkout() {
                 )}
               </p>
             )}
-            {res?.ok && <p className="text-sm text-green-700">~{res.km} km</p>}
-            <Link to="/addresses" className="inline-block text-sm underline">
+            {res?.ok && (
+              <p className="text-sm font-medium text-green-700">~{res.km} km</p>
+            )}
+            <Link
+              to="/addresses"
+              className="inline-block text-sm font-medium text-green-700 underline"
+            >
               {addrs.length ? t("editAddresses") : t("addAddress")}
             </Link>
           </div>
@@ -244,12 +276,12 @@ export default function Checkout() {
 
         {fulfil === "PICKUP" && (
           <div className="space-y-1 pt-2">
-            <h3 className="text-sm font-medium">{t("pickupTime")}</h3>
+            <h3 className="text-sm font-semibold">{t("pickupTime")}</h3>
             {slotList.length === 0 ? (
               <p className="text-sm text-red-600">{t("noSlots")}</p>
             ) : (
               <select
-                className="w-full rounded-lg border px-3 py-2"
+                className="w-full rounded-xl border-2 border-gray-200 px-3 py-2.5"
                 value={slot}
                 onChange={(e) => setSlot(e.target.value)}
               >
@@ -265,35 +297,37 @@ export default function Checkout() {
       </section>
 
       <section className={card}>
-        <h2 className="font-medium">{t("paymentMethod")}</h2>
-        {(["COD", "UPI_QR"] as const).map((m) => (
-          <label key={m} className={radio(pay === m)}>
-            <input
-              type="radio"
-              checked={pay === m}
-              onChange={() => setPay(m)}
-            />{" "}
-            {t(`payMethod.${m}`)}
-          </label>
-        ))}
+        <h2 className="font-semibold">{t("paymentMethod")}</h2>
+        <Choice on={pay === "COD"} onClick={() => setPay("COD")}>
+          <span className="flex items-center gap-2 font-medium">
+            <Banknote size={18} />
+            {t("payMethod.COD")}
+          </span>
+        </Choice>
+        <Choice on={pay === "UPI_QR"} onClick={() => setPay("UPI_QR")}>
+          <span className="flex items-center gap-2 font-medium">
+            <QrCode size={18} />
+            {t("payMethod.UPI_QR")}
+          </span>
+        </Choice>
       </section>
 
       <section className={card}>
-        <h2 className="font-medium">{t("orderNotes")}</h2>
+        <h2 className="font-semibold">{t("orderNotes")}</h2>
         <textarea
           rows={2}
           maxLength={500}
-          className="w-full rounded-lg border px-3 py-2"
+          className="w-full rounded-xl border-2 border-gray-200 px-3 py-2"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
         />
       </section>
 
       <section className={card}>
-        <h2 className="font-medium">{t("summary")}</h2>
+        <h2 className="font-semibold">{t("summary")}</h2>
         <ul className="divide-y text-sm">
           {lines.map((l) => (
-            <li key={l.variantId} className="flex justify-between py-1">
+            <li key={l.variantId} className="flex justify-between gap-3 py-1.5">
               <span>
                 {loc(lang, l.name, l.nameGu)} ({loc(lang, l.label, l.labelGu)})
                 × {l.qty}
@@ -312,7 +346,7 @@ export default function Checkout() {
             <span>{charge === 0 ? t("free") : `₹${charge}`}</span>
           </div>
         )}
-        <div className="flex justify-between text-lg font-semibold">
+        <div className="flex justify-between text-xl font-extrabold text-green-800">
           <span>{t("grandTotal")}</span>
           <span>₹{(subtotal + charge).toFixed(2)}</span>
         </div>
@@ -326,7 +360,7 @@ export default function Checkout() {
         <button
           disabled={!canPlace}
           onClick={submit}
-          className="w-full rounded-full bg-green-600 py-3 font-medium text-white disabled:opacity-40"
+          className="w-full rounded-2xl bg-green-600 py-3.5 text-base font-semibold text-white shadow disabled:opacity-40"
         >
           {busy ? t("placing") : t("placeOrder")}
         </button>
