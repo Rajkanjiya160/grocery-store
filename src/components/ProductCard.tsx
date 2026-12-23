@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Heart, Minus, Plus } from "lucide-react";
+import { Heart, Minus, Plus, ShoppingBasket } from "lucide-react";
 import { type Product } from "@/services/catalog";
 import { useCart } from "@/hooks/useCart";
 import { useWishlist } from "@/hooks/useWishlist";
@@ -33,37 +33,40 @@ export default function ProductCard({ p }: { p: Product }) {
     });
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-      <div className="relative">
+    <div className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 transition hover:shadow-md">
+      <div className="relative bg-gray-50">
         <Link to={`/products/${p.id}`}>
           {img ? (
             <img
               src={img}
               alt=""
               loading="lazy"
-              className="aspect-square w-full object-cover"
+              className="aspect-square w-full object-cover transition group-hover:scale-105"
             />
           ) : (
-            <div className="aspect-square w-full bg-green-50" />
+            <div className="flex aspect-square w-full items-center justify-center bg-green-50">
+              <ShoppingBasket size={40} className="text-green-300" />
+            </div>
           )}
         </Link>
         <button
           aria-label="wishlist"
-          onClick={async () => {
-            if (!(await toggle(p.id))) nav("/login");
+          onClick={() => {
+            if (!toggle(p.id)) nav("/login");
           }}
-          className="absolute right-2 top-2 rounded-full bg-white/90 p-2 shadow"
+          className="absolute right-2 top-2 rounded-full bg-white/95 p-2 shadow"
         >
           <Heart
-            size={18}
+            size={17}
             className={liked ? "fill-red-500 text-red-500" : "text-gray-500"}
           />
         </button>
       </div>
+
       <div className="flex flex-1 flex-col gap-2 p-3">
         <Link
           to={`/products/${p.id}`}
-          className="line-clamp-2 min-h-[2.5rem] text-sm font-medium"
+          className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug"
         >
           {loc(lang, p.name, p.name_gu)}
         </Link>
@@ -71,7 +74,7 @@ export default function ProductCard({ p }: { p: Product }) {
           <select
             value={vid}
             onChange={(e) => setVid(e.target.value)}
-            className="rounded-lg border border-gray-200 px-2 py-1 text-sm"
+            className="rounded-xl border-0 bg-gray-100 px-2 py-1.5 text-sm"
           >
             {p.product_variants.map((x) => (
               <option key={x.id} value={x.id}>
@@ -80,28 +83,31 @@ export default function ProductCard({ p }: { p: Product }) {
             ))}
           </select>
         ) : (
-          <p className="text-sm text-gray-500">
+          <p className="rounded-xl bg-gray-100 px-2 py-1.5 text-sm text-gray-600">
             {loc(lang, v.label, v.label_gu)}
           </p>
         )}
-        <div className="mt-auto flex items-center justify-between">
-          <span className="text-lg font-semibold text-green-800">
+
+        <div className="mt-auto flex items-center justify-between gap-2 pt-1">
+          <span className="text-lg font-extrabold text-green-800">
             ₹{v.selling_price}
           </span>
           {line ? (
-            <div className="flex items-center gap-2 rounded-full bg-green-600 px-1 text-white">
+            <div className="flex items-center rounded-xl bg-green-600 text-white">
               <button
-                className="p-1.5"
+                className="p-2"
                 onClick={() => setQty(v.id, line.qty - 1)}
+                aria-label="minus"
               >
                 <Minus size={16} />
               </button>
-              <span className="min-w-[1.25rem] text-center text-sm">
+              <span className="min-w-[1.25rem] text-center text-sm font-semibold">
                 {line.qty}
               </span>
               <button
-                className="p-1.5"
+                className="p-2"
                 onClick={() => setQty(v.id, line.qty + 1)}
+                aria-label="plus"
               >
                 <Plus size={16} />
               </button>
@@ -109,8 +115,9 @@ export default function ProductCard({ p }: { p: Product }) {
           ) : (
             <button
               onClick={addToCart}
-              className="rounded-full bg-green-600 px-4 py-1.5 text-sm font-medium text-white"
+              className="flex items-center gap-1 rounded-xl border-2 border-green-600 px-3 py-1.5 text-sm font-bold text-green-700 hover:bg-green-50"
             >
+              <Plus size={15} />
               {t("add")}
             </button>
           )}

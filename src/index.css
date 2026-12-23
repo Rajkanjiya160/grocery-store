@@ -33,3 +33,17 @@ body {
     margin: 10mm;
   }
 }
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}

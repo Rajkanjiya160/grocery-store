@@ -9,6 +9,7 @@ export const variantSchema = z.object({
   selling_price: z.number().min(0),
   purchase_price: z.number().min(0),
   min_stock: z.number().min(0),
+  opening_stock: z.number().min(0),
   is_active: z.boolean(),
 });
 

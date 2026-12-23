@@ -118,5 +118,6 @@
   "addHoliday": "Add holiday",
   "saveSettings": "Save settings",
   "useMyLocation": "Use my location",
-  "needLocation": "Set the store location on the map before enabling home delivery."
+  "needLocation": "Set the store location on the map before enabling home delivery.",
+  "openingStock": "Opening stock (how many you have now)"
 }

@@ -16,6 +16,8 @@ export type StoreSettings = {
   upi_qr_url: string | null;
   opening_time: string | null;
   closing_time: string | null;
+  address: string | null;
+  address_gu: string | null;
 };
 export type DeliverySettings = {
   store_lat: number | null;

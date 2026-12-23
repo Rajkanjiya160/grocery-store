@@ -65,5 +65,14 @@
   "notConfigured": "The delivery area is not set up yet.",
   "locDenied": "Could not get the location. Please tap the map instead.",
   "invalidLoc": "This location is not valid.",
-  "checking": "Checking..."
+  "checking": "Checking...",
+  "shopNow": "Shop now",
+  "infoDelivery": "Home delivery or store pickup",
+  "infoPay": "Pay when you receive",
+  "infoHours": "Open {{from}} to {{to}}",
+  "viewCart": "View cart",
+  "itemsCount": "{{count}} items",
+  "contactUs": "Contact us",
+  "hoursLabel": "Opening hours",
+  "aboutStore": "Visit us"
 }

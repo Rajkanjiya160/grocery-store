@@ -19,6 +19,7 @@ const newVariant = {
   purchase_price: 0,
   min_stock: 0,
   is_active: true,
+  opening_stock: 0,
 };
 const box = "w-full rounded-lg border px-3 py-2";
 
@@ -97,6 +98,7 @@ export default function ProductFormPage() {
           purchase_price: Number(inv?.purchase_price ?? 0),
           min_stock: Number(inv?.min_stock ?? 0),
           is_active: v.is_active,
+          opening_stock: 0,
         };
       }),
     });
@@ -146,6 +148,14 @@ export default function ProductFormPage() {
             .select("id")
             .single();
       if (ve || !vr) return setMsg("saveFailed");
+      if (!v.id && v.opening_stock > 0) {
+        await supabase.rpc("adjust_stock", {
+          p_variant: vr.id,
+          p_change: v.opening_stock,
+          p_type: "ADJUSTMENT",
+          p_note: "Opening stock",
+        });
+      }
       await supabase
         .from("inventory")
         .update({ purchase_price: v.purchase_price, min_stock: v.min_stock })
@@ -288,6 +298,16 @@ export default function ProductFormPage() {
               step="0.001"
               {...register(`variants.${i}.min_stock`, { valueAsNumber: true })}
             />
+            {!f.id && (
+              <Field
+                label={t("openingStock")}
+                type="number"
+                step="0.001"
+                {...register(`variants.${i}.opening_stock`, {
+                  valueAsNumber: true,
+                })}
+              />
+            )}
             <Field label={t("sku")} {...register(`variants.${i}.sku`)} />
             <label className="flex items-end gap-2 pb-2 text-sm">
               <input type="checkbox" {...register(`variants.${i}.is_active`)} />{" "}
