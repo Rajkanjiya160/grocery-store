@@ -24,14 +24,14 @@ export function notifText(n: Notif, t: any, lang: string) {
   return { title, body };
 }
 
-export function notifLink(n: Notif): string | null {
+export function notifLink(n: Notif, boss = true): string | null {
   if (
     ["new_order", "customer_arrived", "mod_request", "cancel_request"].includes(
       n.type,
     ) &&
     n.order_id
   )
-    return `/admin/orders/${n.order_id}`;
+    return boss ? `/admin/orders/${n.order_id}` : null;
   if (["low_stock", "out_of_stock"].includes(n.type)) return "/admin/inventory";
   if (n.type === "new_customer") return null;
   if (n.type === "delivery_assigned" && n.order_id)

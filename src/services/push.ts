@@ -88,3 +88,26 @@ export async function removeDeviceFromServer() {
     /* ignore */
   }
 }
+
+// If this browser already allowed notifications, attach its subscription to the account that is logged in now
+export async function syncDeviceToUser() {
+  try {
+    if (
+      !pushSupported() ||
+      !pushConfigured ||
+      Notification.permission !== "granted"
+    )
+      return;
+    const sub = await currentSubscription();
+    if (!sub) return;
+    const j = sub.toJSON();
+    await supabase.rpc("save_push_subscription", {
+      p_endpoint: j.endpoint,
+      p_p256dh: j.keys?.p256dh,
+      p_auth: j.keys?.auth,
+      p_ua: navigator.userAgent,
+    });
+  } catch {
+    /* ignore */
+  }
+}

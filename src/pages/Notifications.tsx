@@ -12,11 +12,12 @@ export default function NotificationsPage() {
   const { t, i18n } = useTranslation(["notifications", "orders"]);
   const nav = useNavigate();
   const qc = useQueryClient();
-  const { session } = useAuth();
+  const { session, roles } = useAuth();
   const uid = session!.user.id;
   const locale = i18n.language === "gu" ? "gu-IN" : "en-IN";
   const [limit, setLimit] = useState(30);
   useRealtimeRefresh("notifications", [["notifications"]]);
+  const boss = roles.includes("OWNER") || roles.includes("ADMIN");
 
   const { data = [], isLoading } = useQuery({
     queryKey: ["notifications", uid, limit],
@@ -42,7 +43,7 @@ export default function NotificationsPage() {
         .update({ is_read: true })
         .eq("id", n.id);
     refresh();
-    const l = notifLink(n);
+    const l = notifLink(n, boss);
     if (l) nav(l);
   };
   const markAll = async () => {

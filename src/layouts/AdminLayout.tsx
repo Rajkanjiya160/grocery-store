@@ -120,7 +120,7 @@ const GROUPS: { label?: string; items: Item[] }[] = [
         to: "/admin/staff",
         key: "billing:staff",
         icon: UserCog,
-        roles: ["OWNER"],
+        roles: OA,
       },
       {
         to: "/admin/settings",

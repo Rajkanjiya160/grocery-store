@@ -9,6 +9,7 @@ import {
 import type { Session } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { syncDeviceToUser } from "@/services/push";
 
 export type Role = "OWNER" | "ADMIN" | "INVENTORY_MANAGER" | "DELIVERY_PERSON";
 type Profile = { full_name: string; phone: string | null; language: string };
@@ -35,7 +36,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const load = async (s: Session | null) => {
     const uid = s?.user.id ?? null;
-    if (lastUid.current !== null && lastUid.current !== uid) qc.clear(); // different person: forget the previous person's data
+    const changed = lastUid.current !== uid;
+    if (lastUid.current !== null && changed) qc.clear(); // different person: forget the previous person's data
     lastUid.current = uid;
     setSession(s);
     if (uid) {
@@ -49,6 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ]);
       setRoles((r.data ?? []).map((x) => x.role as Role));
       setProfile((p.data as Profile) ?? null);
+      if (changed) syncDeviceToUser();
     } else {
       setRoles([]);
       setProfile(null);

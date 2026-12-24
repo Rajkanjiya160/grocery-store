@@ -83,7 +83,7 @@ export default function InvoicePage({ admin }: { admin?: boolean }) {
         >
           {t("print")}
         </button>
-        {admin && roles.includes("OWNER") && (
+        {admin && (roles.includes("OWNER") || roles.includes("ADMIN")) && (
           <button onClick={remove} className="text-sm text-red-600 underline">
             {t("deleteInvoice")}
           </button>

@@ -10,6 +10,7 @@ import {
   isStandalone,
   pushConfigured,
   pushSupported,
+  syncDeviceToUser,
 } from "@/services/push";
 
 type State =
@@ -35,11 +36,17 @@ export default function PushToggle({ banner }: { banner?: boolean }) {
     if (Notification.permission === "denied") return setState("denied");
     const sub = await currentSubscription();
     if (!sub || Notification.permission !== "granted") return setState("off");
-    const { data } = await supabase
-      .from("push_subscriptions")
-      .select("id")
-      .eq("endpoint", sub.endpoint)
-      .maybeSingle();
+    const find = () =>
+      supabase
+        .from("push_subscriptions")
+        .select("id")
+        .eq("endpoint", sub.endpoint)
+        .maybeSingle();
+    let { data } = await find();
+    if (!data) {
+      await syncDeviceToUser();
+      data = (await find()).data;
+    }
     setState(data ? "on" : "off");
   };
   useEffect(() => {

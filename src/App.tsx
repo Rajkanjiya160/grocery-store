@@ -123,7 +123,7 @@ export default function App() {
               <Route path="/admin/reports" element={<Reports />} />
             </Route>
 
-            <Route element={<RequireAuth roles={["OWNER"]} />}>
+            <Route element={<RequireAuth roles={["OWNER", "ADMIN"]} />}>
               <Route path="/admin/staff" element={<Staff />} />
             </Route>
           </Route>
