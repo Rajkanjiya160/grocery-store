@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
@@ -14,10 +14,10 @@ export default function NotificationsPage() {
   const qc = useQueryClient();
   const { session, roles } = useAuth();
   const uid = session!.user.id;
+  const boss = roles.includes("OWNER") || roles.includes("ADMIN");
   const locale = i18n.language === "gu" ? "gu-IN" : "en-IN";
   const [limit, setLimit] = useState(30);
   useRealtimeRefresh("notifications", [["notifications"]]);
-  const boss = roles.includes("OWNER") || roles.includes("ADMIN");
 
   const { data = [], isLoading } = useQuery({
     queryKey: ["notifications", uid, limit],
@@ -31,41 +31,116 @@ export default function NotificationsPage() {
           .limit(limit)
       ).data as Notif[]) ?? [],
   });
-  const refresh = () =>
-    ["notifications", "notif-count"].forEach((k) =>
-      qc.invalidateQueries({ queryKey: [k] }),
-    );
 
-  const open = async (n: Notif) => {
-    if (!n.is_read)
-      await supabase
+  // ---- helpers for instant (optimistic) updates ----
+  const snapshot = async () => {
+    await qc.cancelQueries({ queryKey: ["notifications"] });
+    await qc.cancelQueries({ queryKey: ["notif-count"] });
+    return {
+      lists: qc.getQueriesData<Notif[]>({ queryKey: ["notifications"] }),
+      counts: qc.getQueriesData<number>({ queryKey: ["notif-count"] }),
+    };
+  };
+  type Snap = Awaited<ReturnType<typeof snapshot>>;
+  const rollback = (s?: Snap) => {
+    s?.lists.forEach(([k, v]) => qc.setQueryData(k, v));
+    s?.counts.forEach(([k, v]) => qc.setQueryData(k, v));
+  };
+  const editLists = (fn: (l: Notif[]) => Notif[]) =>
+    qc.setQueriesData<Notif[]>({ queryKey: ["notifications"] }, (old) =>
+      old ? fn(old) : old,
+    );
+  const editCount = (fn: (n: number) => number) =>
+    qc.setQueriesData<number>({ queryKey: ["notif-count"] }, (old) =>
+      old == null ? old : Math.max(0, fn(old)),
+    );
+  const settle = () => {
+    qc.invalidateQueries({ queryKey: ["notifications"] });
+    qc.invalidateQueries({ queryKey: ["notif-count"] });
+  };
+
+  const markAll = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase
+        .from("notifications")
+        .update({ is_read: true })
+        .eq("user_id", uid)
+        .eq("is_read", false);
+      if (error) throw error;
+    },
+    onMutate: async () => {
+      const s = await snapshot();
+      editLists((l) => l.map((n) => ({ ...n, is_read: true })));
+      editCount(() => 0);
+      return s;
+    },
+    onError: (_e, _v, s) => rollback(s),
+    onSettled: settle,
+  });
+
+  const deleteRead = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase
+        .from("notifications")
+        .delete()
+        .eq("user_id", uid)
+        .eq("is_read", true);
+      if (error) throw error;
+    },
+    onMutate: async () => {
+      const s = await snapshot();
+      editLists((l) => l.filter((n) => !n.is_read));
+      return s;
+    },
+    onError: (_e, _v, s) => rollback(s),
+    onSettled: settle,
+  });
+
+  const markOne = useMutation({
+    mutationFn: async (n: Notif) => {
+      const { error } = await supabase
         .from("notifications")
         .update({ is_read: true })
         .eq("id", n.id);
-    refresh();
+      if (error) throw error;
+    },
+    onMutate: async (n: Notif) => {
+      const s = await snapshot();
+      editLists((l) =>
+        l.map((x) => (x.id === n.id ? { ...x, is_read: true } : x)),
+      );
+      editCount((c) => c - 1);
+      return s;
+    },
+    onError: (_e, _n, s) => rollback(s),
+    onSettled: settle,
+  });
+
+  const deleteOne = useMutation({
+    mutationFn: async (n: Notif) => {
+      const { error } = await supabase
+        .from("notifications")
+        .delete()
+        .eq("id", n.id);
+      if (error) throw error;
+    },
+    onMutate: async (n: Notif) => {
+      const s = await snapshot();
+      editLists((l) => l.filter((x) => x.id !== n.id));
+      if (!n.is_read) editCount((c) => c - 1);
+      return s;
+    },
+    onError: (_e, _n, s) => rollback(s),
+    onSettled: settle,
+  });
+
+  const open = (n: Notif) => {
+    if (!n.is_read) markOne.mutate(n); // no waiting: the page opens at once
     const l = notifLink(n, boss);
     if (l) nav(l);
   };
-  const markAll = async () => {
-    await supabase
-      .from("notifications")
-      .update({ is_read: true })
-      .eq("user_id", uid)
-      .eq("is_read", false);
-    refresh();
-  };
-  const del = async (n: Notif) => {
-    await supabase.from("notifications").delete().eq("id", n.id);
-    refresh();
-  };
-  const delRead = async () => {
-    if (!confirm(t("confirmDeleteRead"))) return;
-    await supabase
-      .from("notifications")
-      .delete()
-      .eq("user_id", uid)
-      .eq("is_read", true);
-    refresh();
+  const onDeleteRead = () => {
+    if (confirm(t("confirmDeleteRead"))) deleteRead.mutate();
   };
 
   return (
@@ -73,10 +148,10 @@ export default function NotificationsPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">{t("title")}</h1>
         <div className="flex gap-4 text-sm">
-          <button className="underline" onClick={markAll}>
+          <button className="underline" onClick={() => markAll.mutate()}>
             {t("markAll")}
           </button>
-          <button className="text-red-600 underline" onClick={delRead}>
+          <button className="text-red-600 underline" onClick={onDeleteRead}>
             {t("deleteRead")}
           </button>
         </div>
@@ -102,7 +177,7 @@ export default function NotificationsPage() {
                 </p>
               </button>
               <button
-                onClick={() => del(n)}
+                onClick={() => deleteOne.mutate(n)}
                 className="text-sm text-red-600 underline"
               >
                 {t("delete")}
