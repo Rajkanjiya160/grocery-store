@@ -68,3 +68,155 @@ details > summary::-webkit-details-marker {
     outline-offset: 0;
   }
 }
+
+/* ===== Buttons: pointer, hover, press and focus feedback ===== */
+button,
+[role="button"],
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+button,
+a {
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s,
+    transform 0.1s,
+    filter 0.15s;
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  button:not(:disabled):hover {
+    filter: brightness(0.94);
+  }
+}
+
+/* ===== Text-style buttons and links (the old underlined ones) become pill buttons ===== */
+button.underline,
+a.underline {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid #d1d5db;
+  border-radius: 9999px;
+  background-color: #fff;
+  font-weight: 500;
+  line-height: 1.25;
+}
+button.underline:not(:disabled):hover {
+  filter: none;
+}
+a.underline:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  button.underline:not(:disabled):hover,
+  a.underline:hover {
+    background-color: #f0fdf4;
+    border-color: #86efac;
+    color: #166534;
+  }
+}
+button.underline:not(:disabled):active,
+a.underline:active {
+  background-color: #dcfce7;
+}
+
+/* red actions: Delete, Remove, Cancel order, Logout */
+button.underline.text-red-600,
+a.underline.text-red-600 {
+  border-color: #fecaca;
+}
+@media (hover: hover) {
+  button.underline.text-red-600:not(:disabled):hover,
+  a.underline.text-red-600:hover {
+    background-color: #fef2f2;
+    border-color: #f87171;
+    color: #b91c1c;
+  }
+}
+button.underline.text-red-600:not(:disabled):active {
+  background-color: #fee2e2;
+}
+
+/* green actions */
+button.underline.text-green-700,
+a.underline.text-green-700 {
+  border-color: #bbf7d0;
+  background-color: #f0fdf4;
+}
+
+/* links inside a sentence stay normal underlined links (or add the class plain-link to any button/link) */
+p a.underline,
+button.underline.plain-link,
+a.underline.plain-link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-weight: inherit;
+  text-decoration: underline;
+}
+p a.underline:active,
+a.underline.plain-link:active {
+  transform: none;
+  background: none;
+}
+@media (hover: hover) {
+  p a.underline:hover,
+  button.underline.plain-link:not(:disabled):hover,
+  a.underline.plain-link:hover {
+    background: none;
+    border: 0;
+    text-decoration-thickness: 2px;
+    color: #166534;
+  }
+}
+
+/* green link-buttons and clickable cards */
+a[class*="bg-green-6"]:active,
+a[class*="bg-green-7"]:active {
+  transform: scale(0.98);
+}
+@media (hover: hover) {
+  a[class*="bg-green-6"]:hover,
+  a[class*="bg-green-7"]:hover {
+    filter: brightness(0.92);
+  }
+  a[class*="rounded-2xl"]:hover,
+  a[class*="rounded-xl"]:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a {
+    transition: none;
+  }
+  button:not(:disabled):active,
+  a:active {
+    transform: none;
+  }
+}
