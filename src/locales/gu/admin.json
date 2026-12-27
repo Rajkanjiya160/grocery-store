@@ -126,5 +126,7 @@
   "amountLabel": "જથ્થો",
   "newStock": "નવો સ્ટોક",
   "deactivate": "બંધ કરો",
-  "activate": "ચાલુ કરો"
+  "activate": "ચાલુ કરો",
+  "mrp": "MRP / મૂળ ભાવ (₹, વૈકલ્પિક)",
+  "discountPercent": "ડિસ્કાઉન્ટ % (વેચાણ ભાવ નક્કી કરે છે)"
 }

@@ -22,6 +22,7 @@ const newVariant = {
   stock: 0,
   orig_stock: 0,
   is_active: true,
+  mrp: 0,
 };
 // an empty number box becomes 0 instead of an invalid value
 const num = {
@@ -48,6 +49,7 @@ export default function ProductFormPage() {
     reset,
     getValues,
     formState: { errors, isSubmitting },
+    setValue,
   } = useForm<FormT>({
     resolver: zodResolver(productSchema),
     defaultValues: {
@@ -115,6 +117,7 @@ export default function ProductFormPage() {
           stock: Number(inv?.quantity ?? 0),
           orig_stock: Number(inv?.quantity ?? 0),
           is_active: v.is_active,
+          mrp: Number(v.mrp ?? 0),
         };
       }),
     });
@@ -150,6 +153,7 @@ export default function ProductFormPage() {
         sku: v.sku?.trim() || null,
         selling_price: v.selling_price,
         is_active: v.is_active,
+        mrp: v.mrp > 0 ? v.mrp : null,
       };
       const { data: vr, error: ve } = v.id
         ? await supabase
@@ -322,6 +326,34 @@ export default function ProductFormPage() {
                   <option key={u}>{u}</option>
                 ))}
               </select>
+            </label>
+
+            <Field
+              label={t("mrp")}
+              type="number"
+              step="0.01"
+              {...register(`variants.${i}.mrp`, num)}
+            />
+            <label className="block text-sm font-medium">
+              {t("discountPercent")}
+              <input
+                type="number"
+                min={0}
+                max={99}
+                step="1"
+                placeholder="%"
+                className={`${box} mt-1 font-normal`}
+                onChange={(e) => {
+                  const mrp = Number(getValues(`variants.${i}.mrp`));
+                  const d = Number(e.target.value);
+                  if (mrp > 0 && d >= 0 && d < 100)
+                    setValue(
+                      `variants.${i}.selling_price`,
+                      Math.round(mrp * (1 - d / 100) * 100) / 100,
+                      { shouldDirty: true },
+                    );
+                }}
+              />
             </label>
 
             <Field

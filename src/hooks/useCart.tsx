@@ -17,6 +17,7 @@ export type Line = {
   price: number;
   image?: string;
   qty: number;
+  mrp?: number;
 };
 type Ctx = {
   lines: Line[];

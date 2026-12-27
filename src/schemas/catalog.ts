@@ -7,6 +7,7 @@ export const variantSchema = z.object({
   unit: z.string().min(1, "required"),
   sku: z.string().optional(),
   selling_price: z.number().min(0),
+  mrp: z.number().min(0),
   purchase_price: z.number().min(0),
   min_stock: z.number().min(0),
   stock: z.number().min(0),

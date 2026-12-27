@@ -126,5 +126,7 @@
   "amountLabel": "Quantity",
   "newStock": "New stock",
   "deactivate": "Make inactive",
-  "activate": "Make active"
+  "activate": "Make active",
+  "mrp": "MRP / original price (₹, optional)",
+  "discountPercent": "Discount % (sets the selling price)"
 }

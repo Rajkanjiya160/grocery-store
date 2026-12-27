@@ -4,10 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Heart } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { PRODUCT_SELECT, prep } from "@/services/catalog";
 import { useCart } from "@/hooks/useCart";
 import { useWishlist } from "@/hooks/useWishlist";
 import { loc } from "@/utils/localized";
+import { PRODUCT_SELECT, prep, discountPct } from "@/services/catalog";
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -80,9 +80,33 @@ export default function ProductDetail() {
           {p.categories && loc(lang, p.categories.name, p.categories.name_gu)}
         </p>
         <h1 className="text-2xl font-bold">{loc(lang, p.name, p.name_gu)}</h1>
-        <p className="text-3xl font-semibold text-green-800">
-          ₹{v.selling_price}
-        </p>
+        {(() => {
+          const pct = discountPct(v.mrp, v.selling_price);
+          return (
+            <div>
+              <div className="flex flex-wrap items-baseline gap-3">
+                <p className="text-3xl font-semibold text-green-800">
+                  ₹{v.selling_price}
+                </p>
+                {pct > 0 && (
+                  <>
+                    <span className="text-lg text-gray-400 line-through">
+                      ₹{v.mrp}
+                    </span>
+                    <span className="rounded-full bg-red-600 px-2 py-0.5 text-sm font-bold text-white">
+                      {t("pctOff", { pct })}
+                    </span>
+                  </>
+                )}
+              </div>
+              {pct > 0 && (
+                <p className="text-sm font-medium text-green-700">
+                  {t("youSave", { amt: (v.mrp! - v.selling_price).toFixed(0) })}
+                </p>
+              )}
+            </div>
+          );
+        })()}
         <div>
           <p className="mb-1 text-sm font-medium">{t("size")}</p>
           <div className="flex flex-wrap gap-2">
@@ -126,6 +150,7 @@ export default function ProductDetail() {
                   labelGu: v.label_gu,
                   unit: v.unit,
                   price: v.selling_price,
+                  mrp: v.mrp ?? undefined,
                   image: p.product_images[0]?.url,
                 })
               }

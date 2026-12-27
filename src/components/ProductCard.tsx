@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Heart, Minus, Plus, ShoppingBasket } from "lucide-react";
-import { type Product } from "@/services/catalog";
+import { type Product, discountPct } from "@/services/catalog";
 import { useCart } from "@/hooks/useCart";
 import { useWishlist } from "@/hooks/useWishlist";
 import { loc } from "@/utils/localized";
@@ -18,6 +18,7 @@ export default function ProductCard({ p }: { p: Product }) {
   const liked = ids.includes(p.id);
   const lang = i18n.language;
   const img = p.product_images[0]?.url;
+  const pct = discountPct(v.mrp, v.selling_price);
 
   const addToCart = () =>
     add({
@@ -29,6 +30,7 @@ export default function ProductCard({ p }: { p: Product }) {
       labelGu: v.label_gu,
       unit: v.unit,
       price: v.selling_price,
+      mrp: v.mrp ?? undefined,
       image: img,
     });
 
@@ -49,6 +51,11 @@ export default function ProductCard({ p }: { p: Product }) {
             </div>
           )}
         </Link>
+        {pct > 0 && (
+          <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
+            {t("pctOff", { pct })}
+          </span>
+        )}
         <button
           aria-label="wishlist"
           onClick={() => {
@@ -88,10 +95,17 @@ export default function ProductCard({ p }: { p: Product }) {
           </p>
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-          <span className="text-lg font-extrabold text-green-800">
-            ₹{v.selling_price}
-          </span>
+        <div className="mt-auto flex items-end justify-between gap-2 pt-1">
+          <div className="leading-tight">
+            <span className="text-lg font-extrabold text-green-800">
+              ₹{v.selling_price}
+            </span>
+            {pct > 0 && (
+              <span className="block text-xs text-gray-400 line-through">
+                ₹{v.mrp}
+              </span>
+            )}
+          </div>
           {line ? (
             <div className="flex items-center rounded-xl bg-green-600 text-white">
               <button

@@ -75,5 +75,7 @@
   "itemsCount_other": "{{count}} items",
   "contactUs": "Contact us",
   "hoursLabel": "Opening hours",
-  "aboutStore": "Visit us"
+  "aboutStore": "Visit us",
+  "pctOff": "{{pct}}% off",
+  "youSave": "You save ₹{{amt}}"
 }

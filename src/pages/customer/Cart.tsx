@@ -22,6 +22,11 @@ export default function Cart() {
       </div>
     );
 
+  const saved = lines.reduce(
+    (s, l) => s + (l.mrp && l.mrp > l.price ? (l.mrp - l.price) * l.qty : 0),
+    0,
+  );
+
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex items-center justify-between">
@@ -52,7 +57,12 @@ export default function Cart() {
             <div className="flex-1">
               <p className="font-medium">{loc(lang, l.name, l.nameGu)}</p>
               <p className="text-sm text-gray-500">
-                {loc(lang, l.label, l.labelGu)} · ₹{l.price}
+                {loc(lang, l.label, l.labelGu)} · ₹{l.price}{" "}
+                {l.mrp && l.mrp > l.price && (
+                  <span className="ml-1 text-gray-400 line-through">
+                    ₹{l.mrp}
+                  </span>
+                )}
               </p>
               <div className="mt-2 flex items-center gap-3">
                 <div className="flex items-center gap-3 rounded-full border px-2">
@@ -89,6 +99,11 @@ export default function Cart() {
           <span>₹{subtotal.toFixed(2)}</span>
         </div>
         <p className="mt-1 text-sm text-gray-500">{t("cartNote")}</p>
+        {saved > 0 && (
+          <p className="mt-1 text-sm font-medium text-green-700">
+            {t("youSave", { amt: saved.toFixed(0) })}
+          </p>
+        )}
         <Link
           to="/checkout"
           className="mt-3 block rounded-full bg-green-600 py-2.5 text-center font-medium text-white"
