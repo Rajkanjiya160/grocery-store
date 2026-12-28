@@ -6,6 +6,11 @@ export type Variant = {
   selling_price: number;
   mrp: number | null;
 };
+export type ProductImage = {
+  url: string;
+  sort_order: number;
+  variant_id: string | null;
+};
 
 export type Product = {
   id: string;
@@ -18,12 +23,12 @@ export type Product = {
   created_at: string;
   categories: { name: string; name_gu: string | null } | null;
   product_variants: Variant[];
-  product_images: { url: string; sort_order: number }[];
+  product_images: ProductImage[];
 };
 
 export const PRODUCT_SELECT =
   "id,name,name_gu,description,description_gu,category_id,is_featured,created_at,categories(name,name_gu)," +
-  "product_variants(id,label,label_gu,unit,selling_price,mrp,is_active),product_images(url,sort_order)";
+  "product_variants(id,label,label_gu,unit,selling_price,mrp,is_active),product_images(url,sort_order,variant_id)";
 
 // keep only active sizes, sort images, hide products with nothing to sell
 export const prep = (rows: any[]): Product[] =>
@@ -47,3 +52,11 @@ export const prep = (rows: any[]): Product[] =>
 // the discount is shown only when the MRP is higher than the selling price
 export const discountPct = (mrp: number | null | undefined, price: number) =>
   mrp && mrp > price ? Math.round((1 - price / mrp) * 100) : 0;
+
+// photos for one size: its own photos, else the shared ones, else any photo the product has
+export const imagesFor = (p: Product, variantId: string): ProductImage[] => {
+  const own = p.product_images.filter((i) => i.variant_id === variantId);
+  if (own.length) return own;
+  const shared = p.product_images.filter((i) => !i.variant_id);
+  return shared.length ? shared : p.product_images;
+};

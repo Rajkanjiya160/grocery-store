@@ -435,7 +435,10 @@ export default function ProductFormPage() {
       {isNew ? (
         <p className="text-sm text-gray-500">{t("saveFirst")}</p>
       ) : (
-        <ImageManager productId={id!} />
+        <ImageManager
+          productId={id!}
+          variants={product?.product_variants ?? []}
+        />
       )}
     </div>
   );

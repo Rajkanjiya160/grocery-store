@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Heart, Minus, Plus, ShoppingBasket } from "lucide-react";
-import { type Product, discountPct } from "@/services/catalog";
+import { type Product, discountPct, imagesFor } from "@/services/catalog";
 import { useCart } from "@/hooks/useCart";
 import { useWishlist } from "@/hooks/useWishlist";
 import { loc } from "@/utils/localized";
@@ -17,7 +17,7 @@ export default function ProductCard({ p }: { p: Product }) {
   const line = lines.find((l) => l.variantId === v.id);
   const liked = ids.includes(p.id);
   const lang = i18n.language;
-  const img = p.product_images[0]?.url;
+  const img = imagesFor(p, v.id)[0]?.url;
   const pct = discountPct(v.mrp, v.selling_price);
 
   const addToCart = () =>

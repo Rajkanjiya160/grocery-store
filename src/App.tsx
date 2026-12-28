@@ -23,6 +23,7 @@ import Account from "@/pages/customer/Account";
 import NotificationsPage from "@/pages/Notifications";
 import InvoicePage from "@/pages/InvoicePage";
 import InvoiceList from "@/pages/InvoiceList";
+import LoadingScreen from "@/components/LoadingScreen";
 
 // admin and delivery pages load on demand
 const Dashboard = lazy(() => import("@/pages/admin/Dashboard"));
@@ -48,7 +49,7 @@ const DeliveryOrder = lazy(() => import("@/pages/delivery/DeliveryOrder"));
 
 export default function App() {
   return (
-    <Suspense fallback={<p className="p-6">...</p>}>
+    <Suspense fallback={<LoadingScreen />}>
       <Routes>
         {/* ===== CUSTOMER ===== */}
         <Route element={<CustomerLayout />}>

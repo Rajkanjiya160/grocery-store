@@ -128,5 +128,10 @@
   "deactivate": "Make inactive",
   "activate": "Make active",
   "mrp": "MRP / original price (₹, optional)",
-  "discountPercent": "Discount % (sets the selling price)"
+  "discountPercent": "Discount % (sets the selling price)",
+  "imagesAll": "All sizes (shared photos)",
+  "appliesTo": "Upload photos for",
+  "sizeNoPhoto": "No photo of its own. Shows the shared photos.",
+  "imagesHint": "Upload one photo for all sizes, or choose a size to give it its own photo.",
+  "saveSizesFirst": "Save the product first so its sizes appear here."
 }
