@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LayoutDashboard, LogOut, Store, Truck } from "lucide-react";
 import { signOut } from "@/services/auth";
