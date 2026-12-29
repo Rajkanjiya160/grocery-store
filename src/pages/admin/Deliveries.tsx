@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { statusColor } from "@/services/orders";
 import { useRealtimeRefresh } from "@/hooks/useRealtimeRefresh";
 import AssignDelivery from "@/components/AssignDelivery";
+import { ListSkeleton } from "@/components/Skeleton";
 
 export default function Deliveries() {
   const { t } = useTranslation("billing");
@@ -26,7 +27,7 @@ export default function Deliveries() {
   return (
     <div className="max-w-3xl space-y-3">
       <h1 className="text-xl font-semibold">{t("deliveriesTitle")}</h1>
-      {isLoading && <p>...</p>}
+      {isLoading && <ListSkeleton />}
       {!isLoading && data.length === 0 && (
         <p className="text-gray-500">{t("noDeliveries")}</p>
       )}

@@ -3,12 +3,56 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Clock, Truck, Wallet } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { PRODUCT_SELECT, prep } from "@/services/catalog";
+import { PRODUCT_SELECT, type Product, prep } from "@/services/catalog";
 import { useSettings, useStoreName } from "@/hooks/useSettings";
 import { loc } from "@/utils/localized";
 import ProductCard from "@/components/ProductCard";
+import {
+  CategoryRowSkeleton,
+  ProductGridSkeleton,
+  Skeleton,
+} from "@/components/Skeleton";
 
 const hhmm = (v?: string | null) => (v ? v.slice(0, 5) : "");
+
+function Section({
+  title,
+  items,
+  loading,
+  viewAll,
+}: {
+  title: string;
+  items: Product[];
+  loading: boolean;
+  viewAll: string;
+}) {
+  if (!loading && items.length === 0) return null;
+  return (
+    <section className="space-y-3">
+      <div className="flex items-center justify-between">
+        {loading ? (
+          <Skeleton className="h-6 w-40" />
+        ) : (
+          <h2 className="text-lg font-bold">{title}</h2>
+        )}
+        {!loading && (
+          <Link to="/products" className="text-sm font-medium text-green-700">
+            {viewAll} →
+          </Link>
+        )}
+      </div>
+      {loading ? (
+        <ProductGridSkeleton count={4} />
+      ) : (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {items.map((p) => (
+            <ProductCard key={p.id} p={p} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
 
 export default function Home() {
   const { t, i18n } = useTranslation("customer");
@@ -16,7 +60,7 @@ export default function Home() {
   const storeName = useStoreName();
   const { store } = useSettings();
 
-  const { data: cats = [] } = useQuery({
+  const { data: cats = [], isLoading: catsLoading } = useQuery({
     queryKey: ["shop-cats"],
     queryFn: async () =>
       (
@@ -27,7 +71,7 @@ export default function Home() {
           .order("sort_order")
       ).data ?? [],
   });
-  const { data: featured = [] } = useQuery({
+  const { data: featured = [], isLoading: featLoading } = useQuery({
     queryKey: ["shop-featured"],
     queryFn: async () =>
       prep(
@@ -41,7 +85,7 @@ export default function Home() {
         ).data ?? [],
       ),
   });
-  const { data: fresh = [] } = useQuery({
+  const { data: fresh = [], isLoading: freshLoading } = useQuery({
     queryKey: ["shop-new"],
     queryFn: async () =>
       prep(
@@ -55,23 +99,6 @@ export default function Home() {
         ).data ?? [],
       ),
   });
-
-  const Section = ({ title, items }: { title: string; items: typeof fresh }) =>
-    items.length === 0 ? null : (
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold">{title}</h2>
-          <Link to="/products" className="text-sm font-medium text-green-700">
-            {t("viewAll")} →
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {items.map((p) => (
-            <ProductCard key={p.id} p={p} />
-          ))}
-        </div>
-      </section>
-    );
 
   const info = [
     { icon: Truck, text: t("infoDelivery") },
@@ -95,9 +122,13 @@ export default function Home() {
         <div className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-white/10" />
         <div className="absolute -bottom-12 right-20 h-32 w-32 rounded-full bg-white/10" />
         <div className="relative max-w-lg">
-          <h1 className="text-2xl font-extrabold leading-tight md:text-4xl">
-            {storeName}
-          </h1>
+          {storeName ? (
+            <h1 className="text-2xl font-extrabold leading-tight md:text-4xl">
+              {storeName}
+            </h1>
+          ) : (
+            <Skeleton className="h-9 w-64 bg-white/30" />
+          )}
           <p className="mt-2 text-green-50 md:text-lg">{t("tagline")}</p>
           <Link
             to="/products"
@@ -122,41 +153,59 @@ export default function Home() {
         ))}
       </section>
 
-      {cats.length > 0 && (
+      {(catsLoading || cats.length > 0) && (
         <section className="space-y-3">
-          <h2 className="text-lg font-bold">{t("shopByCategory")}</h2>
-          <div className="no-scrollbar flex gap-4 overflow-x-auto pb-1">
-            {cats.map((c: any) => {
-              const name = loc(lang, c.name, c.name_gu);
-              return (
-                <Link
-                  key={c.id}
-                  to={`/categories/${c.id}`}
-                  className="flex w-20 shrink-0 flex-col items-center gap-2 text-center"
-                >
-                  {c.image_url ? (
-                    <img
-                      src={c.image_url}
-                      alt=""
-                      className="h-16 w-16 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-xl font-bold text-green-800">
-                      {Array.from(name)[0]}
+          {catsLoading ? (
+            <Skeleton className="h-6 w-44" />
+          ) : (
+            <h2 className="text-lg font-bold">{t("shopByCategory")}</h2>
+          )}
+          {catsLoading ? (
+            <CategoryRowSkeleton />
+          ) : (
+            <div className="no-scrollbar flex gap-4 overflow-x-auto pb-1">
+              {cats.map((c: any) => {
+                const name = loc(lang, c.name, c.name_gu);
+                return (
+                  <Link
+                    key={c.id}
+                    to={`/categories/${c.id}`}
+                    className="flex w-20 shrink-0 flex-col items-center gap-2 text-center"
+                  >
+                    {c.image_url ? (
+                      <img
+                        src={c.image_url}
+                        alt=""
+                        className="h-16 w-16 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-xl font-bold text-green-800">
+                        {Array.from(name)[0]}
+                      </span>
+                    )}
+                    <span className="line-clamp-2 text-xs font-medium">
+                      {name}
                     </span>
-                  )}
-                  <span className="line-clamp-2 text-xs font-medium">
-                    {name}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </section>
       )}
 
-      <Section title={t("featured")} items={featured} />
-      <Section title={t("newArrivals")} items={fresh} />
+      <Section
+        title={t("featured")}
+        items={featured}
+        loading={featLoading}
+        viewAll={t("viewAll")}
+      />
+      <Section
+        title={t("newArrivals")}
+        items={fresh}
+        loading={freshLoading}
+        viewAll={t("viewAll")}
+      />
     </div>
   );
 }

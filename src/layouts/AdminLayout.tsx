@@ -30,6 +30,7 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import UserBadge from "@/components/UserBadge";
 import NotificationBell from "@/components/NotificationBell";
 import PushToggle from "@/components/PushToggle";
+import SuspenseOutlet from "@/components/SuspenseOutlet";
 
 type Item = {
   to: string;
@@ -268,7 +269,7 @@ export default function AdminLayout() {
 
       <main className="mx-auto max-w-6xl space-y-4 p-3 md:p-6">
         <PushToggle banner />
-        <Outlet />
+        <SuspenseOutlet />
       </main>
     </div>
   );

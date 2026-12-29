@@ -39,22 +39,45 @@ export type DeliverySettings = {
   geocoding_url: string | null;
 };
 
+function cached<T>(key: string): T | undefined {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? (JSON.parse(v) as T) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+function remember(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* ignore */
+  }
+}
+
 export function useSettings() {
   const store = useQuery({
     queryKey: ["settings", "store"],
     staleTime: 60_000,
-    queryFn: async () =>
-      (
+    initialData: cached<StoreSettings>("cache:store"),
+    initialDataUpdatedAt: 0,
+    queryFn: async () => {
+      const r = (
         await supabase
           .from("store_settings")
           .select("*")
           .eq("id", 1)
           .maybeSingle()
-      ).data as StoreSettings | null,
+      ).data as StoreSettings | null;
+      if (r) remember("cache:store", r);
+      return r;
+    },
   });
   const delivery = useQuery({
     queryKey: ["settings", "delivery"],
     staleTime: 60_000,
+    initialData: cached<DeliverySettings>("cache:delivery"),
+    initialDataUpdatedAt: 0,
     queryFn: async () => {
       const r = (
         await supabase
@@ -63,7 +86,9 @@ export function useSettings() {
           .eq("id", 1)
           .maybeSingle()
       ).data as DeliverySettings | null;
-      return r ? { ...r, radius_km: Number(r.radius_km) } : null;
+      const out = r ? { ...r, radius_km: Number(r.radius_km) } : null;
+      if (out) remember("cache:delivery", out);
+      return out;
     },
   });
   return {
@@ -73,9 +98,11 @@ export function useSettings() {
   };
 }
 
+// empty while the settings are still loading, so the pages can show a placeholder instead of a wrong name
 export function useStoreName() {
-  const { store } = useSettings();
+  const { store, loading } = useSettings();
   const { i18n } = useTranslation();
+  if (loading) return "";
   return loc(
     i18n.language,
     store?.store_name ?? STORE_NAME,

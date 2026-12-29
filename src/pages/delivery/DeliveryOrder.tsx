@@ -9,6 +9,7 @@ import { billingError } from "@/services/billing";
 import { loc } from "@/utils/localized";
 import { useRealtimeRefresh } from "@/hooks/useRealtimeRefresh";
 import UpiQr from "@/components/UpiQr";
+import { ListSkeleton } from "@/components/Skeleton";
 
 export default function DeliveryOrder() {
   const { id } = useParams();
@@ -30,7 +31,7 @@ export default function DeliveryOrder() {
       ).data as any,
   });
 
-  if (isLoading) return <p>...</p>;
+  if (isLoading) return <ListSkeleton />;
   if (!o)
     return (
       <p>

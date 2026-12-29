@@ -17,7 +17,8 @@ export default function ProductCard({ p }: { p: Product }) {
   const line = lines.find((l) => l.variantId === v.id);
   const liked = ids.includes(p.id);
   const lang = i18n.language;
-  const img = imagesFor(p, v.id)[0]?.url;
+  const first = imagesFor(p, v.id)[0];
+  const img = first?.thumb_url ?? first?.url;
   const pct = discountPct(v.mrp, v.selling_price);
 
   const addToCart = () =>

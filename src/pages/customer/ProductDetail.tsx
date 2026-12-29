@@ -13,6 +13,8 @@ import {
 import { useCart } from "@/hooks/useCart";
 import { useWishlist } from "@/hooks/useWishlist";
 import { loc } from "@/utils/localized";
+import { ProductPageSkeleton } from "@/components/Skeleton";
+import SmartImage from "@/components/SmartImage";
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -41,7 +43,7 @@ export default function ProductDetail() {
       )[0] ?? null,
   });
 
-  if (isLoading) return <p>...</p>;
+  if (isLoading) return <ProductPageSkeleton />;
   if (!p)
     return (
       <p>
@@ -57,17 +59,19 @@ export default function ProductDetail() {
   )!;
   const line = lines.find((l) => l.variantId === v.id);
   const imgs = imagesFor(p, v.id); // photos of the selected size
-  const img = imgs[Math.min(imgIdx, imgs.length - 1)]?.url;
+  const cur = imgs[Math.min(imgIdx, imgs.length - 1)];
+  const img = cur?.url;
   const pct = discountPct(v.mrp, v.selling_price);
 
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <div className="space-y-2">
         {img ? (
-          <img
+          <SmartImage
+            key={img}
             src={img}
-            alt=""
-            className="aspect-square w-full rounded-2xl object-cover"
+            thumb={cur.thumb_url}
+            className="aspect-square w-full rounded-2xl"
           />
         ) : (
           <div className="aspect-square rounded-2xl bg-green-50" />
@@ -77,7 +81,7 @@ export default function ProductDetail() {
             {imgs.map((i, n) => (
               <img
                 key={n}
-                src={i.url}
+                src={i.thumb_url ?? i.url}
                 onClick={() => setImgIdx(n)}
                 className={`h-16 w-16 cursor-pointer rounded-lg object-cover ${n === imgIdx ? "ring-2 ring-green-600" : ""}`}
               />
@@ -163,7 +167,7 @@ export default function ProductDetail() {
                   unit: v.unit,
                   price: v.selling_price,
                   mrp: v.mrp ?? undefined,
-                  image: imgs[0]?.url,
+                  image: imgs[0]?.thumb_url ?? imgs[0]?.url,
                 })
               }
               className="rounded-full bg-green-600 px-8 py-2.5 font-medium text-white"

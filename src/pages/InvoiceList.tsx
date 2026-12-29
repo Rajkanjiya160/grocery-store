@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/lib/supabase";
+import { ListSkeleton } from "@/components/Skeleton";
 
 export default function InvoiceList({ admin }: { admin?: boolean }) {
   const { t, i18n } = useTranslation("billing");
@@ -67,7 +68,7 @@ export default function InvoiceList({ admin }: { admin?: boolean }) {
           </label>
         </div>
       )}
-      {isLoading && <p>...</p>}
+      {isLoading && <ListSkeleton />}
       {!isLoading && data.length === 0 && (
         <p className="text-gray-500">{t("noInvoices")}</p>
       )}

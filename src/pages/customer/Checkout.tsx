@@ -11,6 +11,7 @@ import { checkDelivery, type DeliveryResult } from "@/services/delivery";
 import { orderError } from "@/services/orders";
 import { loc } from "@/utils/localized";
 import { uuid } from "@/utils/uuid";
+import { ListSkeleton } from "@/components/Skeleton";
 
 function makeSlots(d: DeliverySettings, holidays: string[], locale: string) {
   const out: { value: string; label: string }[] = [];
@@ -158,7 +159,7 @@ export default function Checkout() {
 
   if (lines.length === 0 && !placed.current)
     return <Navigate to="/cart" replace />;
-  if (!d) return <p>...</p>;
+  if (!d) return <ListSkeleton />;
 
   const charge =
     fulfil === "DELIVERY"

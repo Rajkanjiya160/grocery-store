@@ -1,11 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import {
-  Link,
-  NavLink,
-  Outlet,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   ChevronRight,
@@ -23,6 +17,8 @@ import { signOut } from "@/services/auth";
 import { loc } from "@/utils/localized";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import NotificationBell from "@/components/NotificationBell";
+import { Skeleton } from "@/components/Skeleton";
+import SuspenseOutlet from "@/components/SuspenseOutlet";
 
 const hhmm = (v?: string | null) => (v ? v.slice(0, 5) : "");
 
@@ -80,14 +76,20 @@ export default function CustomerLayout() {
                 alt=""
                 className="h-9 w-9 rounded-lg object-contain"
               />
-            ) : (
+            ) : storeName ? (
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-600 font-bold text-white">
                 {Array.from(storeName)[0]}
               </span>
+            ) : (
+              <Skeleton className="h-9 w-9" />
             )}
-            <span className="truncate text-lg font-bold text-green-800">
-              {storeName}
-            </span>
+            {storeName ? (
+              <span className="truncate text-lg font-bold text-green-800">
+                {storeName}
+              </span>
+            ) : (
+              <Skeleton className="h-5 w-32" />
+            )}
           </Link>
 
           <form
@@ -192,7 +194,7 @@ export default function CustomerLayout() {
       </header>
 
       <main className="mx-auto max-w-6xl p-3 pb-28 md:p-4 md:pb-10">
-        <Outlet />
+        <SuspenseOutlet />
       </main>
 
       <footer className="hidden border-t bg-white md:block">

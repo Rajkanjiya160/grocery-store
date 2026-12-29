@@ -12,6 +12,7 @@ import OrderChangeLog from "@/components/OrderChangeLog";
 import { billingError } from "@/services/billing";
 import AssignDelivery from "@/components/AssignDelivery";
 import UpiQr from "@/components/UpiQr";
+import { ListSkeleton } from "@/components/Skeleton";
 
 const nextStatuses = (o: any): string[] => {
   switch (o.status) {
@@ -100,7 +101,7 @@ export default function AdminOrderDetail() {
     refresh();
   };
 
-  if (isLoading) return <p>...</p>;
+  if (isLoading) return <ListSkeleton />;
   if (!o)
     return (
       <p>

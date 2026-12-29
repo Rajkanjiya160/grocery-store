@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { useSettings } from "@/hooks/useSettings";
 import MapPicker from "@/components/MapPicker";
 import { getPosition } from "@/utils/geo";
+import { ListSkeleton } from "@/components/Skeleton";
 
 const box = "w-full rounded-lg border px-3 py-2";
 const hhmm = (v?: string | null) => (v ? v.slice(0, 5) : "");
@@ -210,7 +211,7 @@ export default function Settings() {
     }
   };
 
-  if (!loaded.current && (!store || !delivery)) return <p>...</p>;
+  if (!loaded.current && (!store || !delivery)) return <ListSkeleton />;
   const sec = "space-y-3 rounded-2xl border bg-white p-4";
 
   const radiusM = Math.round((Number(d.radius_km) || 3) * 1000);

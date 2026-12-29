@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
 import { downloadPdf } from "@/utils/pdf";
 import InvoiceView from "@/components/InvoiceView";
+import { ListSkeleton } from "@/components/Skeleton";
 
 export default function InvoicePage({ admin }: { admin?: boolean }) {
   const { id } = useParams();
@@ -36,7 +37,7 @@ export default function InvoicePage({ admin }: { admin?: boolean }) {
       ).data as any,
   });
 
-  if (isLoading) return <p>...</p>;
+  if (isLoading) return <ListSkeleton />;
   if (!inv)
     return (
       <p>

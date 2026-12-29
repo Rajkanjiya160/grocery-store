@@ -8,6 +8,7 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import UserBadge from "@/components/UserBadge";
 import NotificationBell from "@/components/NotificationBell";
 import PushToggle from "@/components/PushToggle";
+import SuspenseOutlet from "@/components/SuspenseOutlet";
 
 export default function DeliveryLayout() {
   const { t } = useTranslation(["billing", "common"]);
@@ -56,7 +57,7 @@ export default function DeliveryLayout() {
 
       <main className="mx-auto max-w-2xl space-y-3 p-3">
         <PushToggle banner />
-        <Outlet />
+        <SuspenseOutlet />
       </main>
 
       <nav className="fixed bottom-0 left-0 right-0 z-30 flex border-t bg-white">

@@ -77,5 +77,6 @@
   "hoursLabel": "Opening hours",
   "aboutStore": "Visit us",
   "pctOff": "{{pct}}% off",
-  "youSave": "You save ₹{{amt}}"
+  "youSave": "You save ₹{{amt}}",
+  "loading": "Loading..."
 }

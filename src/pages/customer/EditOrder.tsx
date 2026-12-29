@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/lib/supabase";
 import { orderError } from "@/services/orders";
 import OrderItemsEditor from "@/components/OrderItemsEditor";
+import { ListSkeleton } from "@/components/Skeleton";
 
 export default function EditOrder() {
   const { id } = useParams();
@@ -28,7 +29,7 @@ export default function EditOrder() {
       ).data as any,
   });
 
-  if (isLoading) return <p>...</p>;
+  if (isLoading) return <ListSkeleton />;
   if (!o) return <p>{t("err.NOT_FOUND")}</p>;
   if (!["PENDING", "ACCEPTED", "WAITING_FOR_CUSTOMER"].includes(o.status))
     return (

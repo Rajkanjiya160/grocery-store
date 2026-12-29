@@ -4,12 +4,14 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/lib/supabase";
 import { loc } from "@/utils/localized";
 import { uuid } from "@/utils/uuid";
+import { compressImage } from "@/utils/image";
 
 type Img = {
   id: string;
   url: string;
   sort_order: number;
   variant_id: string | null;
+  thumb_url: string;
 };
 type V = { id: string; label: string; label_gu: string | null };
 
@@ -49,30 +51,42 @@ export default function ImageManager({
     setBusy(true);
     setMsg("");
     let order = data.filter((i) => (i.variant_id ?? "") === target).length;
-    for (const f of Array.from(files)) {
-      if (!f.type.startsWith("image/") || f.size > 2 * 1024 * 1024) {
+    const ext = (f: File) => f.name.split(".").pop() || "jpg";
+    for (const original of Array.from(files)) {
+      if (
+        !original.type.startsWith("image/") ||
+        original.size > 15 * 1024 * 1024
+      ) {
         setMsg("saveFailed");
         continue;
       }
-      const ext = f.name.split(".").pop();
-      const path = `${productId}/${uuid()}.${ext}`;
-      const { error } = await supabase.storage
-        .from("product-images")
-        .upload(path, f);
-      if (error) {
+      const [full, small] = await Promise.all([
+        compressImage(original, 1600, 0.85),
+        compressImage(original, 400, 0.7),
+      ]);
+      const base = `${productId}/${uuid()}`;
+      const up = (path: string, f: File) =>
+        supabase.storage
+          .from("product-images")
+          .upload(path, f, { cacheControl: "31536000" });
+      const [a, b] = await Promise.all([
+        up(`${base}.${ext(full)}`, full),
+        up(`${base}-t.${ext(small)}`, small),
+      ]);
+      if (a.error) {
         setMsg("saveFailed");
         continue;
       }
-      const url = supabase.storage.from("product-images").getPublicUrl(path)
-        .data.publicUrl;
-      await supabase
-        .from("product_images")
-        .insert({
-          product_id: productId,
-          url,
-          sort_order: order++,
-          variant_id: target || null,
-        });
+      const pub = (path: string) =>
+        supabase.storage.from("product-images").getPublicUrl(path).data
+          .publicUrl;
+      await supabase.from("product_images").insert({
+        product_id: productId,
+        url: pub(`${base}.${ext(full)}`),
+        thumb_url: b.error ? null : pub(`${base}-t.${ext(small)}`),
+        sort_order: order++,
+        variant_id: target || null,
+      });
     }
     setBusy(false);
     refresh();
@@ -80,8 +94,12 @@ export default function ImageManager({
 
   const remove = async (img: Img) => {
     if (!confirm(t("deleteConfirm"))) return;
-    const path = img.url.split("/product-images/")[1];
-    if (path) await supabase.storage.from("product-images").remove([path]);
+    const paths = [img.url, img.thumb_url]
+      .filter(Boolean)
+      .map((u) => (u as string).split("/product-images/")[1])
+      .filter(Boolean);
+    if (paths.length)
+      await supabase.storage.from("product-images").remove(paths);
     await supabase.from("product_images").delete().eq("id", img.id);
     refresh();
   };
@@ -113,7 +131,7 @@ export default function ImageManager({
                 {imgs.map((i) => (
                   <div key={i.id} className="text-center">
                     <img
-                      src={i.url}
+                      src={i.thumb_url ?? i.url}
                       alt=""
                       className="h-24 w-24 rounded-lg border object-cover"
                     />

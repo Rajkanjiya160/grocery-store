@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/lib/supabase";
 import { one, statusColor } from "@/services/orders";
 import { useRealtimeRefresh } from "@/hooks/useRealtimeRefresh";
+import { ListSkeleton } from "@/components/Skeleton";
 
 const TABS = [
   "ACTIVE",
@@ -120,7 +121,7 @@ export default function AdminOrders() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
-          {isLoading && <p>...</p>}
+          {isLoading && <ListSkeleton />}
           {!isLoading && data.length === 0 && (
             <p className="text-gray-500">{t("noOrders")}</p>
           )}

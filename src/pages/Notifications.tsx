@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRealtimeRefresh } from "@/hooks/useRealtimeRefresh";
 import { type Notif, notifLink, notifText } from "@/services/notifText";
 import PushToggle from "@/components/PushToggle";
+import { ListSkeleton } from "@/components/Skeleton";
 
 export default function NotificationsPage() {
   const { t, i18n } = useTranslation(["notifications", "orders"]);
@@ -157,7 +158,7 @@ export default function NotificationsPage() {
         </div>
       </div>
       <PushToggle />
-      {isLoading && <p>...</p>}
+      {isLoading && <ListSkeleton />}
       {!isLoading && data.length === 0 && (
         <p className="py-8 text-center text-gray-500">{t("none")}</p>
       )}

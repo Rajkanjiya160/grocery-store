@@ -26,7 +26,7 @@
   "purchasePrice": "Purchase price (₹)",
   "minStock": "Low-stock alert at",
   "images": "Images",
-  "upload": "Upload images (max 2 MB each)",
+  "upload": "Photos are made smaller automatically so the shop loads faster.",
   "delete": "Delete",
   "search": "Search products",
   "noItems": "Nothing here yet",
@@ -133,5 +133,7 @@
   "appliesTo": "Upload photos for",
   "sizeNoPhoto": "No photo of its own. Shows the shared photos.",
   "imagesHint": "Upload one photo for all sizes, or choose a size to give it its own photo.",
-  "saveSizesFirst": "Save the product first so its sizes appear here."
+  "saveSizesFirst": "Save the product first so its sizes appear here.",
+  "optimizePhotos": "Make old photos load faster",
+  "optimizeDone": "{{n}} photos done"
 }

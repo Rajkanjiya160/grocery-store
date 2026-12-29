@@ -15,6 +15,7 @@ import { initRange } from "@/utils/dates";
 import { loc } from "@/utils/localized";
 import RangePicker from "@/components/RangePicker";
 import StatCard from "@/components/StatCard";
+import { ListSkeleton } from "@/components/Skeleton";
 
 type Tab = "qty" | "revenue" | "profit" | "least" | "declining" | "categories";
 
@@ -147,7 +148,7 @@ export default function ProductAnalytics() {
           </button>
         ))}
       </div>
-      {prods.isLoading && <p>...</p>}
+      {prods.isLoading && <ListSkeleton />}
 
       {tab === "categories" ? (
         <div className="overflow-x-auto rounded-xl border bg-white">

@@ -6,6 +6,7 @@ import { money, rpc } from "@/services/analytics";
 import { initRange } from "@/utils/dates";
 import RangePicker from "@/components/RangePicker";
 import StatCard from "@/components/StatCard";
+import { ListSkeleton } from "@/components/Skeleton";
 
 type Row = {
   user_id: string;
@@ -142,7 +143,7 @@ export default function CustomerAnalytics() {
         </label>
       </div>
 
-      {rank.isLoading && <p>...</p>}
+      {rank.isLoading && <ListSkeleton />}
       {!rank.isLoading && rows.length === 0 && (
         <p className="text-gray-500">{t("noData")}</p>
       )}

@@ -8,6 +8,7 @@ export type Variant = {
 };
 export type ProductImage = {
   url: string;
+  thumb_url: string | null;
   sort_order: number;
   variant_id: string | null;
 };
@@ -28,7 +29,7 @@ export type Product = {
 
 export const PRODUCT_SELECT =
   "id,name,name_gu,description,description_gu,category_id,is_featured,created_at,categories(name,name_gu)," +
-  "product_variants(id,label,label_gu,unit,selling_price,mrp,is_active),product_images(url,sort_order,variant_id)";
+  "product_variants(id,label,label_gu,unit,selling_price,mrp,is_active),product_images(url,thumb_url,sort_order,variant_id)";
 
 // keep only active sizes, sort images, hide products with nothing to sell
 export const prep = (rows: any[]): Product[] =>

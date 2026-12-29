@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/useAuth";
 import { one, statusColor } from "@/services/orders";
 import { useRealtimeRefresh } from "@/hooks/useRealtimeRefresh";
+import { ListSkeleton } from "@/components/Skeleton";
 
 export default function DeliveryHome() {
   const { t } = useTranslation("billing");
@@ -57,7 +58,7 @@ export default function DeliveryHome() {
         </button>
       </div>
 
-      {isLoading && <p>...</p>}
+      {isLoading && <ListSkeleton />}
       {!isLoading && data.length === 0 && (
         <div className="flex flex-col items-center gap-2 rounded-2xl bg-white py-12 text-gray-500 shadow-sm ring-1 ring-black/5">
           {tab === "active" ? <Truck size={36} /> : <PackageCheck size={36} />}

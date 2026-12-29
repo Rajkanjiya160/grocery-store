@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/lib/supabase";
 import { loc } from "@/utils/localized";
+import { ListSkeleton } from "@/components/Skeleton";
+import OptimizePhotosButton from "@/components/OptimizePhotosButton";
 
 export default function Products() {
   const { t, i18n } = useTranslation("admin");
@@ -15,7 +17,7 @@ export default function Products() {
         await supabase
           .from("products")
           .select(
-            "id,name,name_gu,is_active,categories(name,name_gu),product_variants(selling_price),product_images(url,sort_order)",
+            "id,name,name_gu,is_active,categories(name,name_gu),product_variants(selling_price),product_images(url,thumb_url,sort_order)",
           )
           .order("created_at", { ascending: false })
       ).data as any[]) ?? [],
@@ -34,6 +36,7 @@ export default function Products() {
         >
           {t("addNew")}
         </Link>
+        <OptimizePhotosButton />
       </div>
       <input
         className="w-full max-w-sm rounded-lg border px-3 py-2"
@@ -41,13 +44,14 @@ export default function Products() {
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
-      {isLoading && <p>...</p>}
+      {isLoading && <ListSkeleton />}
       {!isLoading && list.length === 0 && <p>{t("noItems")}</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((p) => {
-          const img = [...(p.product_images ?? [])].sort(
-            (a, b) => a.sort_order - b.sort_order,
-          )[0]?.url;
+          const first = [...(p.product_images ?? [])].sort(
+            (a: any, b: any) => a.sort_order - b.sort_order,
+          )[0];
+          const img = first?.thumb_url ?? first?.url;
           const prices = (p.product_variants ?? []).map((v: any) =>
             Number(v.selling_price),
           );

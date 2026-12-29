@@ -7,6 +7,7 @@ import { money } from "@/services/analytics";
 import { statusColor } from "@/services/orders";
 import { loc } from "@/utils/localized";
 import StatCard from "@/components/StatCard";
+import { ListSkeleton } from "@/components/Skeleton";
 
 export default function CustomerDetail() {
   const { id } = useParams();
@@ -139,7 +140,7 @@ export default function CustomerDetail() {
 
       <section className="rounded-2xl border bg-white p-4">
         <h2 className="mb-2 font-medium">{t("orderHistory")}</h2>
-        {isLoading && <p>...</p>}
+        {isLoading && <ListSkeleton />}
         <ul className="divide-y text-sm">
           {orders.map((o) => (
             <li key={o.id}>

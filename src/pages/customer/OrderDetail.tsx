@@ -11,6 +11,7 @@ import OrderStatusTracker from "@/components/OrderStatusTracker";
 import ContactNumbers from "@/components/ContactNumbers";
 import ModificationRequests from "@/components/ModificationRequests";
 import OrderChangeLog from "@/components/OrderChangeLog";
+import { ListSkeleton } from "@/components/Skeleton";
 
 export default function OrderDetail() {
   const { id } = useParams();
@@ -52,7 +53,7 @@ export default function OrderDetail() {
       ).data as any,
   });
 
-  if (isLoading) return <p>...</p>;
+  if (isLoading) return <ListSkeleton />;
   if (!o)
     return (
       <p>

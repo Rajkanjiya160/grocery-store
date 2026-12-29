@@ -10,6 +10,7 @@ import { loc } from "@/utils/localized";
 import Field from "@/components/Field";
 import ImageManager from "@/components/ImageManager";
 import { Link } from "react-router-dom";
+import { ListSkeleton } from "@/components/Skeleton";
 
 const newVariant = {
   label: "",
@@ -210,10 +211,12 @@ export default function ProductFormPage() {
     if (!confirm(t("deleteConfirm"))) return;
     const { data: imgs } = await supabase
       .from("product_images")
-      .select("url")
+      .select("url,thumb_url")
       .eq("product_id", id!);
     const paths = (imgs ?? [])
-      .map((i) => i.url.split("/product-images/")[1])
+      .flatMap((i) => [i.url, i.thumb_url])
+      .filter(Boolean)
+      .map((u) => (u as string).split("/product-images/")[1])
       .filter(Boolean);
     const { error } = await supabase.from("products").delete().eq("id", id!);
     if (error) return setMsg(error.code === "23503" ? "inUse" : "saveFailed");
@@ -238,7 +241,7 @@ export default function ProductFormPage() {
     remove(i);
   };
 
-  if (!isNew && !product) return <p>...</p>;
+  if (!isNew && !product) return <ListSkeleton />;
 
   return (
     <div className="max-w-3xl space-y-5">

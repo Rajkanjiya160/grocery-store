@@ -77,5 +77,6 @@
   "hoursLabel": "ખુલવાનો સમય",
   "aboutStore": "અમારી દુકાન",
   "pctOff": "{{pct}}% છૂટ",
-  "youSave": "તમે ₹{{amt}} બચાવો છો"
+  "youSave": "તમે ₹{{amt}} બચાવો છો",
+  "loading": "લોડ થઈ રહ્યું છે..."
 }

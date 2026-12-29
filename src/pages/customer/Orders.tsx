@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/lib/supabase";
 import { one, statusColor } from "@/services/orders";
 import { useRealtimeRefresh } from "@/hooks/useRealtimeRefresh";
+import { ListSkeleton } from "@/components/Skeleton";
 
 export default function Orders() {
   const { t, i18n } = useTranslation("orders");
@@ -26,7 +27,7 @@ export default function Orders() {
   return (
     <div className="mx-auto max-w-2xl space-y-3">
       <h1 className="text-xl font-semibold">{t("orders")}</h1>
-      {isLoading && <p>...</p>}
+      {isLoading && <ListSkeleton />}
       {!isLoading && data.length === 0 && (
         <div className="py-12 text-center">
           <p className="mb-3 text-gray-600">{t("noOrders")}</p>
